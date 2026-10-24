@@ -44,3 +44,13 @@ __screenshots__/
 .env
 .env.*
 !.env.example
+
+# Local Docker deployment files
+[Dd]ocker[Ff]ile*
+*.dockerfile
+.dockerignore
+/docker/
+/docker-compose*.yml
+/docker-compose*.yaml
+/compose*.yml
+/compose*.yaml

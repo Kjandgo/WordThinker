@@ -11,6 +11,21 @@ npm run build
 npm run preview
 ```
 
+## Vue 컨테이너 배포
+
+로컬 배포 파일 `DockerFile`은 Node.js 22에서 `npm ci`와 빌드를 실행한 후 Nginx로 정적 파일을 제공합니다. 앱 경로는 `index.html`로 연결하므로 직접 접속과 새로고침을 지원합니다.
+
+```sh
+docker build -f DockerFile -t wordthinker-fe .
+docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
+```
+
+`http://localhost:8080`으로 접속합니다. AI 조회는 기본적으로 Docker Desktop 호스트의 `http://host.docker.internal:5678`에 연결합니다. 다른 n8n 서버는 실행 시 `-e N8N_BASE_URL=http://n8n:5678`처럼 지정하세요(끝에 `/` 없이 입력). 컨테이너 이름으로 연결하려면 두 컨테이너가 같은 Docker 네트워크에 있어야 합니다. Linux 호스트의 n8n에 연결할 때는 `--add-host=host.docker.internal:host-gateway` 옵션이 필요합니다. 기존 Compose의 n8n은 루프백에만 바인딩하므로 컨테이너에서 접근 가능한 별도 네트워크 구성이 필요할 수 있습니다. 실제 n8n 연결은 배포 환경에서 확인해야 합니다.
+
+환경 파일은 빌드에 포함하지 않습니다. `N8N_BASE_URL`은 Nginx 시작 시 적용되며, Vite의 개발 프록시 대신 Nginx가 `/api/ai/word-meaning`을 `/webhook/word-meaning`으로 전달합니다. 공개 배포 시 기존 정적 배포 안내의 인증과 호출 제한을 적용하세요.
+
+요청에 따라 `DockerFile`, `.dockerignore`, 신규 Docker Compose 파일과 `docker/`는 Git에서 제외합니다. 새 체크아웃에는 이 로컬 파일들이 포함되지 않으므로 별도로 보관해야 합니다. 이미 추적 중인 `docker-compose.yml`에는 ignore 규칙이 적용되지 않습니다.
+
 ## 코드 검사
 
 ```sh

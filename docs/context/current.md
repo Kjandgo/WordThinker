@@ -1,29 +1,33 @@
-# 현재 작업 체크포인트
+﻿# 현재 작업 체크포인트
 
 - 갱신일: 2026-10-16
 - 상태: 완료
 
 ## 목표와 완료 조건
-- 요청: .env 파일이 Git에 올라가지 않도록 설정.
-- 저장소 전체에서 .env 및 .env.*를 무시하고 .env.example 템플릿은 유지한다.
+- Vue 배포용 DockerFile 작성 및 Docker 관련 신규 파일 Git 제외.
 
 ## 제약과 보존할 변경
-- 앱·백엔드·인프라 변경 없이 Git ignore 설정과 체크포인트만 수정한다.
-- 시작 전 git status --short는 깨끗했다. 이전 GC 구조와 지침은 유지한다.
+- 시작 전 미추적 빈 DockerFile이 있었으며 요청에 따라 내용을 작성했다.
+- 기존 추적 docker-compose.yml과 n8n 구성은 유지했다.
+- 이전 환경 파일 Git 제외 설정은 유지한다.
 
 ## 진행과 결정
-- 루트 .gitignore를 추가하여 모든 하위 폴더의 .env 및 .env.*를 무시한다.
-- 기존 프론트 ignore와 동일하게 .env.example은 추적 가능한 템플릿으로 유지한다.
-- git ls-files로 추적 중인 환경 파일은 wordthinker-fe/.env.example뿐임을 확인했다. 추적 해제는 필요 없다.
+- wordthinker-fe/DockerFile: Node 22 빌드와 Nginx 실행 다단계 구성, SPA fallback 및 AI 프록시.
+- N8N_BASE_URL은 컨테이너 실행 시 지정하며 기본값은 Docker Desktop 호스트 주소.
+- .dockerignore: 의존성, 산출물, 환경 파일 등을 빌드 컨텍스트에서 제외.
+- .gitignore: Dockerfile 변형, .dockerignore, 신규 Compose 파일, docker/ 제외.
+- README.md에 빌드·실행 명령과 네트워크 의존성 및 로컬 파일 별도 보관 안내 추가.
 
 ## 검증
-- git check-ignore -v --no-index로 루트·프론트·백엔드·중첩 경로의 환경 파일 무시와 예제 파일 예외를 확인했다.
-- git diff --check를 통과했다.
-- Git 설정과 문서만 변경하여 앱 빌드·lint·브라우저 검증은 실행하지 않는다.
+- npm run build: 최초 dist 접근 권한 오류 후 승인된 권한 상승으로 재실행하여 통과.
+- git check-ignore -v: DockerFile, .dockerignore, Dockerfile, 신규 Compose 및 docker/ 제외 확인.
+- git diff --check 통과.
+- docker info: Docker 데몬 파이프가 없어 연결 실패. 이미지 빌드·컨테이너 실행·실제 n8n 연결 미검증.
+- JavaScript/Vue 변경이 없어 lint는 미실행.
 
 ## 남은 작업과 다음 행동
-- 추가 구현이나 API 연동 의존성 없음.
-- 다음 작업 시작 시 현재 사용자 요청과 Git 상태를 확인하고 이 체크포인트를 갱신한다.
+- Docker 실행 환경에서 README 명령으로 이미지 빌드 및 SPA 직접 접속 확인.
+- 배포 환경의 n8n 주소와 네트워크를 설정한 후 프록시 연결 확인. 실제 AI 호출은 별도 요청 시 수행.
 
 ## 참고
 - [GC 절차](README.md)
