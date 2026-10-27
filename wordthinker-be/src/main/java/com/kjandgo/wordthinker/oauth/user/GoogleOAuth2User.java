@@ -18,6 +18,7 @@ public class GoogleOAuth2User implements OAuth2UserInfo {
         this.attributes = attributes;
         this.authorities = authorities;
     }
+
     @Override
     public Map<String, Object> getAttributes() {
         return attributes;
@@ -31,5 +32,20 @@ public class GoogleOAuth2User implements OAuth2UserInfo {
     @Override
     public String getName() {
         return (String) attributes.get("sub");
+    }
+
+    @Override
+    public String getUserName() {
+        return (String) attributes.get("name");
+    }
+
+    @Override
+    public String getEmail() {
+        return (String) attributes.get("email");
+    }
+
+    @Override
+    public String getProfileImg() {
+        return (String) attributes.get("picture");
     }
 }

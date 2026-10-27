@@ -20,11 +20,10 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         OAuth2UserInfo user =
                 (OAuth2UserInfo) authentication.getPrincipal();
 
-        String id = user.getAttribute("sub");
-        String email = user.getAttribute("email");
 
-        System.out.println("ID: " + id);
-        System.out.println("Email: " + email);
+        System.out.println("ID: " + user.getName());
+        System.out.println("UserName: " + user.getUserName());
+        System.out.println("Email: " + user.getEmail());
 
         response.sendRedirect(
                 "http://localhost:5173"
