@@ -1,8 +1,7 @@
 package com.kjandgo.wordthinker.oauth;
 
 import com.kjandgo.wordthinker.member.command.service.MemberCommandService;
-import com.kjandgo.wordthinker.oauth.user.GoogleOAuth2User;
-import com.kjandgo.wordthinker.oauth.user.OAuth2UserInfo;
+import com.kjandgo.wordthinker.oauth.dto.OAuth2UserDTO;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -21,15 +20,20 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {     // A
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         OAuth2User user = super.loadUser(userRequest);
-
         String provider = userRequest.getClientRegistration().getRegistrationId();
-        OAuth2UserInfo oAuth2UserInfo = switch(provider){
-            case "google" -> new GoogleOAuth2User(user.getAttributes(),user.getAuthorities());
+
+        // 추후 각 provider 별로 데이터 담는 방식에 따라 oAuth2UserDTO 생성 할 것
+        OAuth2UserDTO oAuth2UserDTO = switch(provider){
+            case "google" -> new OAuth2UserDTO(provider,
+                    user.getAttribute("sub"),
+                    user.getAttribute("email"),
+                    user.getAttribute("name"),
+                    user.getAttribute("picture"));
             //case "kakao" ->
             default -> throw new OAuth2AuthenticationException(
                     new OAuth2Error("unsupported_provider")
             );
         };
-        return memberCommandService.findUserByMemberId(provider,oAuth2UserInfo);
+        return memberCommandService.findUserByMemberId(oAuth2UserDTO,user);
     }
 }

@@ -2,7 +2,8 @@ package com.kjandgo.wordthinker.member.command.service;
 
 import com.kjandgo.wordthinker.member.command.entity.Member;
 import com.kjandgo.wordthinker.member.command.repository.MemberCommandRepository;
-import com.kjandgo.wordthinker.oauth.user.GoogleOAuth2User;
+import com.kjandgo.wordthinker.oauth.dto.MemberInfoDTO;
+import com.kjandgo.wordthinker.oauth.dto.OAuth2UserDTO;
 import com.kjandgo.wordthinker.oauth.user.OAuth2UserInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
@@ -16,27 +17,27 @@ import java.util.Optional;
 
 @Slf4j
 @Service
-public class MemberCommandServiceImpl implements MemberCommandService{
+public class MemberCommandServiceImpl implements MemberCommandService {
     private final MemberCommandRepository memberCommandRepository;
     private final Environment env;
 
     public MemberCommandServiceImpl(MemberCommandRepository memberCommandRepository
-                                    ,Environment env){
+            , Environment env) {
         this.memberCommandRepository = memberCommandRepository;
         this.env = env;
     }
 
     @Override
     @Transactional
-    public OAuth2UserInfo findUserByMemberId(String provider, OAuth2UserInfo user) {
-        String providerUserId = user.getName();
-        Member member = memberCommandRepository.findByProviderAndProviderUserId(provider,providerUserId).orElseGet(()->{
+    public OAuth2UserInfo findUserByMemberId(OAuth2UserDTO oAuth2UserDTO, OAuth2User user) {
+        // Member 엔티티 생성하고 만약 사용자가 없으면 새로운 Member 엔티티 생성하여 db에 저장
+        Member member = memberCommandRepository.findByProviderAndProviderUserId(oAuth2UserDTO.getProvider(), oAuth2UserDTO.getProviderUserId()).orElseGet(() -> {
             Member newMember = Member.builder()
-                    .provider(provider)
-                    .providerUserId(providerUserId)
-                    .email(user.getEmail())
-                    .name(user.getUserName())
-                    .imgUrl(user.getProfileImg())
+                    .provider(oAuth2UserDTO.getProvider())
+                    .providerUserId(oAuth2UserDTO.getProviderUserId())
+                    .email(oAuth2UserDTO.getEmail())
+                    .name(oAuth2UserDTO.getName())
+                    .imgUrl(oAuth2UserDTO.getImgUrl())
                     .role("USER")
                     .createdAt(LocalDateTime.now())
                     .build();
@@ -44,6 +45,8 @@ public class MemberCommandServiceImpl implements MemberCommandService{
         });
         member.setLastLoginAt(LocalDateTime.now());
 
-        return user;
+        return new OAuth2UserInfo(user, new MemberInfoDTO(
+                member.getId(), member.getEmail(), member.getName(),  member.getImgUrl(), member.getRole()
+        ));
     }
 }
