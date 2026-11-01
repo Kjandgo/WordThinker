@@ -1,4 +1,4 @@
-package com.kjandgo.wordthinker.oauth;
+package com.kjandgo.wordthinker.oauth.handler;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

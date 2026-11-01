@@ -1,11 +1,12 @@
 package com.kjandgo.wordthinker.config;
 
-import com.kjandgo.wordthinker.oauth.CustomOAuth2UserService;
-import com.kjandgo.wordthinker.oauth.OAuthFailureHandler;
-import com.kjandgo.wordthinker.oauth.OAuthSuccessHandler;
+import com.kjandgo.wordthinker.oauth.service.CustomOAuth2UserService;
+import com.kjandgo.wordthinker.oauth.handler.OAuthFailureHandler;
+import com.kjandgo.wordthinker.oauth.handler.OAuthSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 import static org.springframework.security.config.Customizer.withDefaults;
@@ -49,7 +50,8 @@ public class WebSecurity {
                         )
                         .successHandler(oAuthSuccessHandler)                // oauth2 성공 핸들러 추가
                         .failureHandler(oAuthFailureHandler)                // oauth2 실패 핸들러 추가
-                );
+                ).sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
 
         return http.build();

@@ -1,6 +1,5 @@
-package com.kjandgo.wordthinker.oauth.user;
+package com.kjandgo.wordthinker.oauth.dto;
 
-import com.kjandgo.wordthinker.oauth.dto.MemberInfoDTO;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.user.OAuth2User;

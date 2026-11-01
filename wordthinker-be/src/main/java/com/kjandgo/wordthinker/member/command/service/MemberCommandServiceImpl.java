@@ -4,7 +4,7 @@ import com.kjandgo.wordthinker.member.command.entity.Member;
 import com.kjandgo.wordthinker.member.command.repository.MemberCommandRepository;
 import com.kjandgo.wordthinker.oauth.dto.MemberInfoDTO;
 import com.kjandgo.wordthinker.oauth.dto.OAuth2UserDTO;
-import com.kjandgo.wordthinker.oauth.user.OAuth2UserInfo;
+import com.kjandgo.wordthinker.oauth.dto.OAuth2UserInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -12,8 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -45,6 +43,7 @@ public class MemberCommandServiceImpl implements MemberCommandService {
         });
         member.setLastLoginAt(LocalDateTime.now());
 
+        // OAuth2User와 MemberInfoDTO를 담은 커스텀 OAuth2User 객체를 생성하여 리턴
         return new OAuth2UserInfo(user, new MemberInfoDTO(
                 member.getId(), member.getEmail(), member.getName(),  member.getImgUrl(), member.getRole()
         ));
