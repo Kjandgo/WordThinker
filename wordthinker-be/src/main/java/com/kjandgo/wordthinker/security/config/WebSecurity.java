@@ -1,29 +1,30 @@
-package com.kjandgo.wordthinker.config;
+package com.kjandgo.wordthinker.security.config;
 
-import com.kjandgo.wordthinker.oauth.service.CustomOAuth2UserService;
-import com.kjandgo.wordthinker.oauth.handler.OAuthFailureHandler;
-import com.kjandgo.wordthinker.oauth.handler.OAuthSuccessHandler;
+import com.kjandgo.wordthinker.security.jwt.JwtFilter;
+import com.kjandgo.wordthinker.security.jwt.JwtUtil;
+import com.kjandgo.wordthinker.security.oauth.CustomOAuth2UserService;
+import com.kjandgo.wordthinker.security.oauth.OAuthFailureHandler;
+import com.kjandgo.wordthinker.security.oauth.OAuthSuccessHandler;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
+@RequiredArgsConstructor
 public class WebSecurity {
 
     private final OAuthSuccessHandler oAuthSuccessHandler;
     private final CustomOAuth2UserService customOAuth2UserService;
     private final OAuthFailureHandler oAuthFailureHandler;
-    public WebSecurity(OAuthSuccessHandler oAuthSuccessHandler,
-                       CustomOAuth2UserService customOAuth2UserService,
-                       OAuthFailureHandler oAuthFailureHandler) {
-        this.oAuthSuccessHandler = oAuthSuccessHandler;
-        this.customOAuth2UserService = customOAuth2UserService;
-        this.oAuthFailureHandler = oAuthFailureHandler;
-    }
+    private final JwtUtil jwtUtil;
+    private final RedisTemplate<String, String> redisTemplate;
 
     @Bean
     protected SecurityFilterChain configure(HttpSecurity http) throws Exception {
@@ -53,6 +54,8 @@ public class WebSecurity {
                 ).sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
+        // JwtFilter를 통한 토큰 검증 필터 추가
+        http.addFilterBefore(new JwtFilter(jwtUtil,redisTemplate), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

@@ -1,14 +1,12 @@
-package com.kjandgo.wordthinker.oauth.dto;
+package com.kjandgo.wordthinker.security.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.*;
 
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @ToString
+@Builder
 public class MemberInfoDTO {
     private Long memberId;
     private String email;

@@ -1,4 +1,4 @@
-package com.kjandgo.wordthinker.oauth.dto;
+package com.kjandgo.wordthinker.security.dto;
 
 import lombok.*;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -9,6 +9,7 @@ import java.util.Map;
 @AllArgsConstructor
 @Getter
 @ToString
+@Builder
 public class OAuth2UserDTO {
     private String provider;
     private String providerUserId;

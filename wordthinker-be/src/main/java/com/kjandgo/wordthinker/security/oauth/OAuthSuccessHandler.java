@@ -1,6 +1,7 @@
-package com.kjandgo.wordthinker.oauth.handler;
+package com.kjandgo.wordthinker.security.oauth;
 
-import com.kjandgo.wordthinker.oauth.dto.OAuth2UserInfo;
+import com.kjandgo.wordthinker.security.dto.OAuth2UserInfo;
+import com.kjandgo.wordthinker.security.jwt.JwtUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -8,6 +9,7 @@ import io.jsonwebtoken.security.Keys;
 import io.lettuce.core.RedisException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -25,20 +27,16 @@ import java.util.Date;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     private final Environment env;
     private final RedisTemplate<String, String> redisTemplate;
+    private final JwtUtil jwtUtil;
 
-    public OAuthSuccessHandler(Environment env,
-                               RedisTemplate<String, String> redisTemplate) {
-        this.env = env;
-        this.redisTemplate = redisTemplate;
-    }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
         OAuth2UserInfo user = (OAuth2UserInfo) authentication.getPrincipal();
-        Long accessExpirationTime = env.getRequiredProperty("token.access_expiration_time", Long.class);
         Long refreshExpirationTime = env.getRequiredProperty("token.refresh_expiration_time", Long.class);
 
         OAuth2AuthenticationToken oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
@@ -49,30 +47,8 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         System.out.println("UserName: " + user.getUserName());
         System.out.println("Email: " + user.getEmail());
 
-        Claims claims = Jwts.claims()
-                .subject(user.getMemberId() + ":" + provider + ":" + user.getName())
-                .add("role", user.getRole())
-                .add("iss", "wordthinker")
-                .build();
-
-        SecretKey key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(env.getRequiredProperty("token.access_secret")));
-
-        // 엑세스 토큰
-        String accessToken = Jwts.builder()
-                .claims(claims)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + accessExpirationTime))
-                .signWith(key, Jwts.SIG.HS512)
-                .compact();
-        System.out.println("accessToken: " + accessToken);
-
         // 리프래쉬 토큰
-        String refreshToken = Jwts.builder()
-                .claims(claims)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + refreshExpirationTime))
-                .signWith(key, Jwts.SIG.HS512)
-                .compact();
+        String refreshToken = jwtUtil.createRefreshToken(user.getMemberId() + ":" + provider + ":" + user.getName());
         System.out.println("refreshToken: " + refreshToken);
 
         try {
@@ -98,7 +74,7 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
             );
 
             response.sendRedirect(
-                    "http://localhost:5173/oauth/callback"
+                    env.getRequiredProperty("front.domain")+"/oauth/callback"
             );
         } catch (Exception e) {
             log.info("오류 - {}", e.getMessage());

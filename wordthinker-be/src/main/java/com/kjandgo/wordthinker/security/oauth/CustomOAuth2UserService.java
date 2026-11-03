@@ -1,7 +1,7 @@
-package com.kjandgo.wordthinker.oauth.service;
+package com.kjandgo.wordthinker.security.oauth;
 
 import com.kjandgo.wordthinker.member.command.service.MemberCommandService;
-import com.kjandgo.wordthinker.oauth.dto.OAuth2UserDTO;
+import com.kjandgo.wordthinker.security.dto.OAuth2UserDTO;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -24,7 +24,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {     // A
 
         // 추후 각 provider 별로 데이터 담는 방식에 따라 oAuth2UserDTO 생성 할 것
         OAuth2UserDTO oAuth2UserDTO = switchProvider(provider, user);
-        return memberCommandService.findUserByMemberId(oAuth2UserDTO,user);
+        return memberCommandService.findUser(oAuth2UserDTO,user);
     }
 
     private static OAuth2UserDTO switchProvider(String provider, OAuth2User user) {

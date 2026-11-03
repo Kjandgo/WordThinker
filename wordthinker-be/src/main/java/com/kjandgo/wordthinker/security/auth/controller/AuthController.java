@@ -1,6 +1,6 @@
-package com.kjandgo.wordthinker.oauth.controller;
+package com.kjandgo.wordthinker.security.auth.controller;
 
-import com.kjandgo.wordthinker.oauth.service.OAuth2Service;
+import com.kjandgo.wordthinker.security.auth.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,15 +16,15 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
-public class OAuth2Controller {
-    private final OAuth2Service oAuth2Service;
+public class AuthController {
+    private final AuthService authService;
 
     @PostMapping("/refresh")
     public ResponseEntity<Map<String,String>> refresh(
             @CookieValue(name="refreshToken",required = false) String refreshToken){
-        log.info("refreshToken: {}", refreshToken);
+
         if(refreshToken==null) return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).build();
 
-        return ResponseEntity.ok(Map.of("accessToken", oAuth2Service.issueAccessToken(refreshToken)));
+        return ResponseEntity.ok(Map.of("accessToken", authService.issueAccessToken(refreshToken)));
     }
 }

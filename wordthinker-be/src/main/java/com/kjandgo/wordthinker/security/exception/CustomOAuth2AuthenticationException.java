@@ -1,4 +1,4 @@
-package com.kjandgo.wordthinker.oauth.exception;
+package com.kjandgo.wordthinker.security.exception;
 
 import javax.naming.AuthenticationException;
 
