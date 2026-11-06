@@ -1,6 +1,22 @@
 <script setup>
+import axios from 'axios';
+async function link(){
 
-function link(){
+
+    try {
+        const response = await axios.get(
+            'http://localhost:8080/health',
+            {},
+            {
+                withCredentials: true
+            }
+        );
+
+        console.log(response.data)
+
+    } catch (error) {
+        console.error('접근 실패', error);
+    }
     console.log('request test');
     
 }

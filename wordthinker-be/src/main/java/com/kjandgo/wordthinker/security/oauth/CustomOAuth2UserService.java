@@ -23,8 +23,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {     // A
         String provider = userRequest.getClientRegistration().getRegistrationId();
 
         // 추후 각 provider 별로 데이터 담는 방식에 따라 oAuth2UserDTO 생성 할 것
-        OAuth2UserDTO oAuth2UserDTO = switchProvider(provider, user);
-        return memberCommandService.findUser(oAuth2UserDTO,user);
+        return memberCommandService.findUser(switchProvider(provider, user),user);
     }
 
     private static OAuth2UserDTO switchProvider(String provider, OAuth2User user) {

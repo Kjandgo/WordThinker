@@ -31,7 +31,7 @@ public class JwtFilter extends OncePerRequestFilter {
         //  JWT 검사 제외 경로
         if (
                 path.equals("/auth/refresh") ||
-                        path.equals("/health") ||
+//                        path.equals("/health") ||
                         path.startsWith("/swagger-ui") ||
                         path.equals("/swagger-ui.html") ||
                         path.startsWith("/api-docs") ||
@@ -41,7 +41,7 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        log.info("source - {}",getClientIp(request));
+        log.info("IP source - {}",getClientIp(request));
 
         // 헤더에서 Authorization Token 추출
         String authorizationHeader = request.getHeader("Authorization");

@@ -20,11 +20,11 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
-    public ResponseEntity<Map<String,String>> refresh(
+    public ResponseEntity<Map<String,Object>> refresh(
             @CookieValue(name="refreshToken",required = false) String refreshToken){
 
         if(refreshToken==null) return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).build();
 
-        return ResponseEntity.ok(Map.of("accessToken", authService.issueAccessToken(refreshToken)));
+        return ResponseEntity.ok(authService.issueAccessToken(refreshToken));
     }
 }

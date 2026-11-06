@@ -1,5 +1,7 @@
 package com.kjandgo.wordthinker.security.auth.service;
 
+import java.util.Map;
+
 public interface AuthService {
-    String issueAccessToken(String refreshToken);
+    Map<String,Object> issueAccessToken(String refreshToken);
 }

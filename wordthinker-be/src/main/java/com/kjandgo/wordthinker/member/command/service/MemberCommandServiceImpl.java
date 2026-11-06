@@ -2,6 +2,7 @@ package com.kjandgo.wordthinker.member.command.service;
 
 import com.kjandgo.wordthinker.member.command.entity.Member;
 import com.kjandgo.wordthinker.member.command.repository.MemberCommandRepository;
+import com.kjandgo.wordthinker.security.dto.JwtPrincipal;
 import com.kjandgo.wordthinker.security.dto.MemberInfoDTO;
 import com.kjandgo.wordthinker.security.dto.OAuth2UserDTO;
 import com.kjandgo.wordthinker.security.dto.OAuth2UserInfo;
@@ -51,13 +52,4 @@ public class MemberCommandServiceImpl implements MemberCommandService {
         ));
     }
 
-    @Transactional
-    public OAuth2UserInfo findUserByProviderInfo(String provider, String providerUserId) throws UsernameNotFoundException {
-        // Member 엔티티 생성하고 만약 사용자가 없으면 새로운 Member 엔티티 생성하여 db에 저장
-        Member member = memberCommandRepository.findByProviderAndProviderUserId(provider, providerUserId).orElseThrow(() -> new UsernameNotFoundException("User not found"));
-        member.setLastLoginAt(LocalDateTime.now());
-
-        // OAuth2User와 MemberInfoDTO를 담은 커스텀 OAuth2User 객체를 생성하여 리턴
-
-    }
 }
