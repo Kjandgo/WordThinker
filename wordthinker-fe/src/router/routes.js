@@ -7,6 +7,12 @@ export const routes = [
     children: [
       { path: '', redirect: { name: 'vocabulary' } },
       {
+        path: 'oauth/callback',
+        name: 'oauth-callback',
+        component: () => import('@/pages/OAuthCallbackPage.vue'),
+        meta: { title: '로그인 확인' },
+      },
+      {
         path: 'vocabulary',
         name: 'vocabulary',
         component: () => import('@/pages/VocabularyPage.vue'),

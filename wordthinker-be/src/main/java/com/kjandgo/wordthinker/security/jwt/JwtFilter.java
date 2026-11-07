@@ -31,7 +31,7 @@ public class JwtFilter extends OncePerRequestFilter {
         //  JWT 검사 제외 경로
         if (
                 path.equals("/auth/refresh") ||
-//                        path.equals("/health") ||
+                        path.equals("/health") ||
                         path.startsWith("/swagger-ui") ||
                         path.equals("/swagger-ui.html") ||
                         path.startsWith("/api-docs") ||

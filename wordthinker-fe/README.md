@@ -2,6 +2,8 @@
 
 Vue 3, Vite, Vue Router 기반의 개인 단어장입니다.
 
+단어 목록은 테이블로 표시하며 각 행의 **영단어 가리기**, **뜻 가리기** 체크박스로 개별 학습할 수 있습니다. 하나라도 가리면 해당 행의 예문도 숨깁니다. 검색·필터를 바꿔도 같은 단어의 가리기 상태는 유지되며, 새로고침하면 초기화됩니다. 작은 화면에서는 테이블을 가로로 스크롤할 수 있습니다.
+
 ## 실행
 
 ```sh
@@ -26,7 +28,19 @@ docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 
 요청에 따라 `DockerFile`, `.dockerignore`, 신규 Docker Compose 파일과 `docker/`는 Git에서 제외합니다. 새 체크아웃에는 이 로컬 파일들이 포함되지 않으므로 별도로 보관해야 합니다. 이미 추적 중인 `docker-compose.yml`에는 ignore 규칙이 적용되지 않습니다.
 
-## 코드 검사
+## 구글 로그인
+
+로그인 후 헤더에 `memberInfo.imgUrl`의 프로필 사진이 표시됩니다. 사진이 없거나 불러오지 못하면 사용자 이름 첫 글자로 대체합니다.
+
+헤더의 **구글로 로그인**은 기본적으로 `http://localhost:8080/oauth2/authorization/google`로 이동합니다. 백엔드 주소는 빌드 시 `VITE_BACKEND_URL`로 변경할 수 있습니다(비밀값 아님).
+
+인증 후 백엔드는 HttpOnly refresh 쿠키를 설정하고 프론트의 `/oauth/callback`으로 이동시킵니다. 콜백은 `POST {백엔드 주소}/auth/refresh`를 `credentials: include`로 호출합니다. 현재 백엔드 응답 `{ accessToken, memberInfo }`를 사용하며, access token과 회원 정보는 Pinia 메모리에만 보관합니다. 일반 페이지 새로고침 시에도 refresh 요청으로 로그인 상태를 복원합니다. 발급 실패 시 콜백에서 재시도하거나 다시 로그인할 수 있습니다. 현재 단어장은 로그인 여부와 관계없이 기존 localStorage를 사용하며 서버 동기화는 포함하지 않습니다.
+
+백엔드에는 프론트 origin에 대한 credential CORS 허용과 `front.domain` 설정이 필요합니다. 현재 확인된 개발 origin은 `http://localhost:5173`입니다. refresh 쿠키의 HttpOnly, Path(`/auth/refresh`), SameSite, Secure 설정은 백엔드가 담당하며 프론트는 쿠키를 읽거나 저장하지 않습니다. 쿠키의 Path는 포트를 구분하지 않고 해당 경로와 하위 경로에 적용됩니다. 운영 시 도메인·HTTPS 구성에 맞춘 쿠키/CORS 설정을 확인해야 합니다.
+
+배포 서버는 `/oauth/callback`도 `index.html`로 연결해야 합니다. 백엔드 소스는 변경하지 않았습니다. 실제 구글 인증과 쿠키 연동은 실행 중인 백엔드 및 구글 OAuth 설정으로 별도 확인해야 합니다.
+
+## 코드 검사 명령
 
 ```sh
 npm run lint
@@ -53,6 +67,7 @@ npm run lint:fix
 | --- | --- |
 | `/` | `/vocabulary`로 이동 |
 | `/vocabulary` | 단어장 (추가, 수정, 검색, 필터, 학습) |
+| `/oauth/callback` | refresh 쿠키로 access token 발급 후 단어장 이동 |
 | 그 외 | 404 및 단어장 복귀 링크 |
 
 새 화면은 `src/pages/`에 추가하고 `src/router/routes.js`의 레이아웃 하위 라우트에 등록합니다.

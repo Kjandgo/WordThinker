@@ -44,7 +44,6 @@ public class AuthServiceImpl implements AuthService {
         MemberInfoDTO memberInfoDTO = memberQueryService.findMemberByMemberId(memberId);
 
         String accessToken=jwtUtil.createAccessToken(refreshClaims.getSubject());
-        log.info("accessToken-{}",accessToken);
         // 엑세스 토큰, 사용자 정보
         return Map.of(
                 "accessToken",accessToken,

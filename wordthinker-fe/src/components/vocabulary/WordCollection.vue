@@ -3,8 +3,8 @@ import { ref } from 'vue'
 
 defineProps({ words: Array, total: Number, search: String, filter: String })
 defineEmits(['update:search', 'update:filter', 'add', 'edit', 'remove', 'toggle'])
-const hideWords = ref(false)
-const hideMeanings = ref(false)
+const hiddenWords = ref([])
+const hiddenMeanings = ref([])
 const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '학습 중' }, { value: 'learned', text: '외운 단어' }]
 </script>
 
@@ -15,20 +15,36 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>
     </div>
-    <div class="visibility-options" role="group" aria-label="단어 목록 가리기 설정">
-      <label><input v-model="hideWords" type="checkbox"> 영단어 가리기</label>
-      <label><input v-model="hideMeanings" type="checkbox"> 단어 뜻 가리기</label>
-      <small v-if="hideWords || hideMeanings">가리기 중에는 예문도 숨겨집니다.</small>
-    </div>
-    <div v-if="words.length" class="list">
-      <article v-for="word in words" :key="word.id" :class="{ learned: word.learned }">
-        <button class="check" @click="$emit('toggle', word)">✓</button>
-        <div class="word-body">
-          <div><h3 :class="{ concealed: hideWords }">{{ hideWords ? '영단어 숨김' : word.word }}</h3><span>{{ word.learned ? '외운 단어' : '학습 중' }}</span></div>
-          <p :class="{ concealed: hideMeanings }">{{ hideMeanings ? '단어 뜻 숨김' : word.meaning }}</p><blockquote v-if="word.example && !hideWords && !hideMeanings">“{{ word.example }}”</blockquote>
-        </div>
-        <div class="actions"><button @click="$emit('edit', word)">수정</button><button @click="$emit('remove', word)">삭제</button></div>
-      </article>
+    <p id="conceal-hint" class="conceal-hint">각 행에서 영단어와 뜻을 따로 가릴 수 있습니다. 둘 중 하나를 가리면 해당 예문도 숨겨집니다.</p>
+    <div v-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
+      <table class="word-table" aria-describedby="conceal-hint">
+        <caption class="sr-only">나의 단어장: 학습 상태, 영단어, 뜻, 예문 및 가리기 설정</caption>
+        <thead>
+          <tr><th scope="col">학습 상태</th><th scope="col">영단어</th><th scope="col">뜻</th><th scope="col">예문</th><th scope="col">가리기</th><th scope="col">관리</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(word, index) in words" :key="word.id" :class="{ learned: word.learned }">
+            <td>
+              <button class="learning-toggle" :aria-pressed="word.learned" :aria-label="`${index + 1}번째 단어 학습 완료`" @click="$emit('toggle', word)">
+                {{ word.learned ? '✓ 외운 단어' : '학습 중' }}
+              </button>
+            </td>
+            <th scope="row" class="word-cell" :class="{ concealed: hiddenWords.includes(word.id) }">{{ hiddenWords.includes(word.id) ? '영단어 숨김' : word.word }}</th>
+            <td class="meaning-cell" :class="{ concealed: hiddenMeanings.includes(word.id) }">{{ hiddenMeanings.includes(word.id) ? '뜻 숨김' : word.meaning }}</td>
+            <td class="example-cell">
+              <span v-if="hiddenWords.includes(word.id) || hiddenMeanings.includes(word.id)" class="concealed">예문 숨김</span>
+              <span v-else>{{ word.example || '—' }}</span>
+            </td>
+            <td>
+              <div class="row-visibility">
+                <label><input v-model="hiddenWords" type="checkbox" :value="word.id" :aria-label="`${index + 1}번째 영단어 가리기`"> 영단어 가리기</label>
+                <label><input v-model="hiddenMeanings" type="checkbox" :value="word.id" :aria-label="`${index + 1}번째 뜻 가리기`"> 뜻 가리기</label>
+              </div>
+            </td>
+            <td><div class="row-actions"><button :aria-label="`${index + 1}번째 단어 수정`" @click="$emit('edit', word)">수정</button><button :aria-label="`${index + 1}번째 단어 삭제`" @click="$emit('remove', word)">삭제</button></div></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     <div v-else class="empty">
       <div>Aa</div><h3>{{ total ? '검색 결과가 없어요' : '첫 단어를 기록해보세요' }}</h3>
@@ -39,10 +55,26 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 </template>
 
 <style scoped>
-.visibility-options{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:18px}
-.visibility-options label{display:flex;align-items:center;gap:6px;color:var(--green);font-size:12px;cursor:pointer}
-.visibility-options input{width:16px;height:16px;margin:0;accent-color:var(--green)}
-.visibility-options input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.visibility-options small{color:var(--muted);font-size:11px}
-.word-body .concealed{color:var(--muted);font:500 13px/1.8 'Noto Sans KR',sans-serif}
+.conceal-hint{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
+.word-table{width:100%;min-width:860px;border-collapse:collapse;text-align:left;font-size:13px}
+.word-table th,.word-table td{padding:18px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.word-table thead{background:var(--mint);color:var(--green);font-size:12px}
+.word-table thead th{white-space:nowrap}
+.word-table tbody tr:last-child>*{border-bottom:0}
+.word-table .learned{background:#f0f4ee}
+.word-cell{min-width:140px;font:24px 'DM Serif Display',serif;overflow-wrap:anywhere}
+.meaning-cell{min-width:160px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere}
+.example-cell{min-width:200px;max-width:320px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.concealed{color:var(--muted);font:500 12px/1.8 'Noto Sans KR',sans-serif}
+.learning-toggle{min-height:36px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--green);font-size:11px;white-space:nowrap}
+.learning-toggle[aria-pressed="true"]{background:var(--green);color:white}
+.row-visibility{display:grid;gap:12px;white-space:nowrap}
+.row-visibility label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.row-visibility input{width:16px;height:16px;margin:0;accent-color:var(--green)}
+.row-actions{display:flex;gap:8px}
+.row-actions button{min-height:36px;padding:6px;border:0;background:transparent;color:var(--green);font-size:12px;white-space:nowrap}
+.row-actions button:last-child{color:#a54436}
+.table-scroll:focus-visible,.word-table button:focus-visible,.word-table input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
