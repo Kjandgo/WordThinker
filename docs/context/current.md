@@ -52,3 +52,10 @@
 - origin fetch/push가 이미 해당 주소임을 확인. PR 요청 시 이 저장소를 사용하도록 프론트 AGENTS.md에 기록.
 - 이번 요청으로 커밋·push·PR 생성은 하지 않음. 기존 변경 보존.
 
+
+## 후속 작업: 테이블 크기 및 전체 가리기
+- WordCollection: fixed 테이블 레이아웃과 열 너비, 학습 상태 버튼 88x36px로 상태 전환 시 열 재배치 방지.
+- 현재 검색·필터 결과에 영단어/뜻 전체 가리기·보기 추가. 개별 체크박스와 같은 ID 배열을 사용하며 필터 밖 상태는 보존.
+- npm run lint 및 npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-table-fixed-build 통과. 브라우저 수동 검증 미실행.
+- AGENTS.md, README 갱신. 백엔드 변경 없음. 시작 시 git status는 깨끗했음.
+

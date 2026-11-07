@@ -1,10 +1,21 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-defineProps({ words: Array, total: Number, search: String, filter: String })
+const props = defineProps({ words: Array, total: Number, search: String, filter: String })
 defineEmits(['update:search', 'update:filter', 'add', 'edit', 'remove', 'toggle'])
 const hiddenWords = ref([])
 const hiddenMeanings = ref([])
+const allWordsHidden = computed(() => props.words.length > 0 && props.words.every(word => hiddenWords.value.includes(word.id)))
+const allMeaningsHidden = computed(() => props.words.length > 0 && props.words.every(word => hiddenMeanings.value.includes(word.id)))
+
+function toggleAll(target) {
+  const hidden = target === 'words' ? hiddenWords : hiddenMeanings
+  const isHidden = target === 'words' ? allWordsHidden.value : allMeaningsHidden.value
+  const visibleIds = new Set(props.words.map(word => word.id))
+  hidden.value = isHidden
+    ? hidden.value.filter(id => !visibleIds.has(id))
+    : [...new Set([...hidden.value, ...visibleIds])]
+}
 const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '학습 중' }, { value: 'learned', text: '외운 단어' }]
 </script>
 
@@ -15,10 +26,16 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>
     </div>
+    <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
+      <button :disabled="!words.length" :aria-pressed="allWordsHidden" @click="toggleAll('words')">{{ allWordsHidden ? '영단어 전체 보기' : '영단어 전체 가리기' }}</button>
+      <button :disabled="!words.length" :aria-pressed="allMeaningsHidden" @click="toggleAll('meanings')">{{ allMeaningsHidden ? '뜻 전체 보기' : '뜻 전체 가리기' }}</button>
+      <small>현재 검색·필터 결과에 적용됩니다.</small>
+    </div>
     <p id="conceal-hint" class="conceal-hint">각 행에서 영단어와 뜻을 따로 가릴 수 있습니다. 둘 중 하나를 가리면 해당 예문도 숨겨집니다.</p>
     <div v-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
       <table class="word-table" aria-describedby="conceal-hint">
         <caption class="sr-only">나의 단어장: 학습 상태, 영단어, 뜻, 예문 및 가리기 설정</caption>
+        <colgroup><col class="status-col"><col class="word-col"><col class="meaning-col"><col class="example-col"><col class="visibility-col"><col class="actions-col"></colgroup>
         <thead>
           <tr><th scope="col">학습 상태</th><th scope="col">영단어</th><th scope="col">뜻</th><th scope="col">예문</th><th scope="col">가리기</th><th scope="col">관리</th></tr>
         </thead>
@@ -57,7 +74,14 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 <style scoped>
 .conceal-hint{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
 .table-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
-.word-table{width:100%;min-width:860px;border-collapse:collapse;text-align:left;font-size:13px}
+.word-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px}
+.status-col{width:120px}.word-col{width:18%}.meaning-col{width:22%}.visibility-col{width:140px}.actions-col{width:100px}
+.bulk-visibility{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.bulk-visibility button{min-width:140px;min-height:38px;padding:8px 12px;border:1px solid var(--green);border-radius:4px;background:transparent;color:var(--green);font-size:12px}
+.bulk-visibility button[aria-pressed="true"]{background:var(--green);color:white}
+.bulk-visibility button:disabled{opacity:.5;cursor:not-allowed}
+.bulk-visibility button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.bulk-visibility small{color:var(--muted);font-size:11px}
 .word-table th,.word-table td{padding:18px 16px;border-bottom:1px solid var(--line);vertical-align:top}
 .word-table thead{background:var(--mint);color:var(--green);font-size:12px}
 .word-table thead th{white-space:nowrap}
@@ -67,7 +91,7 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .meaning-cell{min-width:160px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere}
 .example-cell{min-width:200px;max-width:320px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .concealed{color:var(--muted);font:500 12px/1.8 'Noto Sans KR',sans-serif}
-.learning-toggle{min-height:36px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--green);font-size:11px;white-space:nowrap}
+.learning-toggle{width:88px;height:36px;padding:0;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--green);font-size:11px;white-space:nowrap}
 .learning-toggle[aria-pressed="true"]{background:var(--green);color:white}
 .row-visibility{display:grid;gap:12px;white-space:nowrap}
 .row-visibility label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
