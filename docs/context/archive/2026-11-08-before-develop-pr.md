@@ -149,4 +149,3 @@
 - npm run lint, node scripts/check-auth.mjs, npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-refresh-path-build 통과.
 - 실제 서버 OAuth·쿠키 연동 미검증. 백엔드 쿠키 Path가 새 경로를 포함하는지 확인 필요.
 - 시작 전 test/ 삭제, 백엔드 AuthController.java 및 프론트 AppFooter.vue 변경을 보존. 백엔드 수정 없음.
-
