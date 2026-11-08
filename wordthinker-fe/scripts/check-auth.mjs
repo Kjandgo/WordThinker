@@ -8,7 +8,7 @@ const originalFetch = globalThis.fetch
 const signal = new AbortController().signal
 try {
   globalThis.fetch = async (url, options) => {
-    assert.equal(url, 'http://localhost:8080/auth/refresh')
+    assert.equal(url, 'http://localhost:8080/api/auth/refresh')
     assert.equal(options.method, 'POST')
     assert.equal(options.credentials, 'include')
     assert.equal(options.signal, signal)

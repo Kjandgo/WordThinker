@@ -1,22 +1,37 @@
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { lookupWordMeaning } from '@/services/wordMeaning'
 
 const props = defineProps({ word: Object, words: Array })
 const emit = defineEmits(['close', 'save'])
+const dialog = ref(null)
 const form = ref(props.word ? { word: props.word.word, meaning: props.word.meaning, example: props.word.example } : { word: '', meaning: '', example: '' })
 const error = ref('')
 const lookingUp = ref(false)
 const aiMessage = ref('')
 const suggestion = ref(null)
 let controller
+let returnFocus
 
 watch(() => form.value.word, () => {
   controller?.abort()
   suggestion.value = null
   aiMessage.value = ''
 })
-onBeforeUnmount(() => controller?.abort())
+onMounted(() => {
+  returnFocus = document.activeElement
+  dialog.value.show()
+})
+onBeforeUnmount(() => {
+  controller?.abort()
+  dialog.value?.close()
+  if (returnFocus?.isConnected) returnFocus.focus()
+})
+
+function closeDialog() {
+  dialog.value?.close()
+  emit('close')
+}
 
 async function findMeaning() {
   if (lookingUp.value) return
@@ -67,12 +82,12 @@ function submit() {
 </script>
 
 <template>
-  <div class="backdrop" @mousedown.self="$emit('close')">
+  <dialog ref="dialog" class="word-dialog" aria-labelledby="word-dialog-title" aria-describedby="word-dialog-description" @cancel.prevent="closeDialog" @keydown.esc.stop.prevent="closeDialog">
     <form class="modal" @submit.prevent="submit">
-      <button type="button" class="close" @click="$emit('close')">×</button>
+      <button type="button" class="close" aria-label="대화상자 닫기" @click="closeDialog">×</button>
       <small>{{ word ? 'EDIT WORD' : 'NEW WORD' }}</small>
-      <h2>{{ word ? '단어를 수정할까요?' : '새로운 단어를 만났나요?' }}</h2>
-      <p>기억하고 싶은 단어와 의미를 적어주세요.</p>
+      <h2 id="word-dialog-title">{{ word ? '단어 수정' : '새 단어 추가' }}</h2>
+      <p id="word-dialog-description">기억하고 싶은 단어와 의미를 적어주세요.</p>
       <label>영단어 <b>*</b><input v-model="form.word" autofocus placeholder="예: serendipity"></label>
       <div class="ai-actions">
         <button type="button" class="ai-lookup" :disabled="lookingUp || !form.word.trim()" :aria-busy="lookingUp" @click="findMeaning">{{ lookingUp ? 'AI가 뜻을 찾는 중…' : '✦ AI로 뜻 찾기' }}</button>
@@ -88,13 +103,16 @@ function submit() {
       <label>뜻 <b>*</b><input v-model="form.meaning" placeholder="예: 뜻밖의 행운"></label>
       <label>예문 <span>(선택)</span><textarea v-model="form.example" rows="3" placeholder="예: It was pure serendipity that we met."></textarea></label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
-      <div class="modal-actions"><button type="button" @click="$emit('close')">취소</button><button>저장하기</button></div>
+      <div class="modal-actions"><button type="button" @click="closeDialog">취소</button><button>저장하기</button></div>
     </form>
-  </div>
+  </dialog>
 </template>
 
 <style scoped>
-.modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.word-dialog { position: fixed; inset: auto 24px 24px auto; z-index: 9; width: min(480px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 48px); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); box-shadow: 0 12px 40px #17201c26; overflow-y: auto; }
+@media(max-width:520px) { .word-dialog { right: 16px; bottom: 16px; max-height: calc(100dvh - 32px); } }
+.modal { width: 100%; margin: 0; box-shadow: none; }
+.word-dialog button:focus-visible,.word-dialog input:focus-visible,.word-dialog textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .ai-lookup, .ai-suggestion button { padding: 9px 12px; border: 1px solid var(--green); border-radius: 3px; background: var(--mint); color: var(--green); font-size: 12px; font-weight: 700; }
 .ai-lookup:disabled { opacity: .5; cursor: not-allowed; }

@@ -2,9 +2,13 @@
 
 Vue 3, Vite, Vue Router 기반의 개인 단어장입니다.
 
+첫 화면은 WordThinker를 소개하는 대문 페이지이며 **영단어장으로 가기** 버튼으로 학습을 시작합니다. 상단 메뉴에서 **영단어**, **셀프 영단어테스트**, **영단어게임**으로 이동하며, 로고를 누르면 홈으로 돌아갑니다. 셀프 영단어테스트와 영단어게임은 현재 개발 중 안내 페이지입니다. 작은 화면에서는 상단 메뉴가 다음 줄에 표시됩니다.
+
 단어 목록은 테이블로 표시하며 각 행의 **영단어 가리기**, **뜻 가리기** 체크박스로 개별 학습할 수 있습니다. 하나라도 가리면 해당 행의 예문도 숨깁니다. 검색·필터를 바꿔도 같은 단어의 가리기 상태는 유지되며, 새로고침하면 초기화됩니다. 작은 화면에서는 테이블을 가로로 스크롤할 수 있습니다.
 
 ## 실행
+
+영단어 페이지는 히어로 없이 단어장 제목과 **플래시카드 학습** 버튼으로 시작합니다. **새 단어 추가** 버튼은 전체 가리기 버튼과 같은 줄 오른쪽에 있습니다. 단어 추가·수정은 화면 오른쪽 아래에 배경을 가리지 않는 대화박스로 열리며 단어장과 함께 사용할 수 있습니다. Esc·취소·닫기 버튼으로 닫으며, 대화박스 밖 클릭으로는 닫히지 않습니다.
 
 **영단어 전체 가리기**, **뜻 전체 가리기** 버튼은 현재 검색·필터 결과에 적용됩니다. 다시 누르면 해당 항목을 모두 표시하며, 개별 체크박스로도 조정할 수 있습니다. 학습 상태 버튼은 고정 크기이며 테이블 열 너비는 상태 전환에 따라 바뀌지 않습니다.
 
@@ -34,11 +38,13 @@ docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 
 로그인 후 헤더에 `memberInfo.imgUrl`의 프로필 사진이 표시됩니다. 사진이 없거나 불러오지 못하면 사용자 이름 첫 글자로 대체합니다.
 
+로그인 버튼은 Google 아이콘이 있는 원형 버튼입니다. 로그인 후 프로필 버튼을 누르면 계정 드롭다운이 열리며, 바깥 클릭·Esc·메뉴 밖으로 포커스 이동 시 닫힙니다. 로그아웃은 API 계약 추가 전까지 비활성화된 상태로 표시하며 서버 요청이나 로그인 상태 초기화를 수행하지 않습니다.
+
 헤더의 **구글로 로그인**은 기본적으로 `http://localhost:8080/oauth2/authorization/google`로 이동합니다. 백엔드 주소는 빌드 시 `VITE_BACKEND_URL`로 변경할 수 있습니다(비밀값 아님).
 
-인증 후 백엔드는 HttpOnly refresh 쿠키를 설정하고 프론트의 `/oauth/callback`으로 이동시킵니다. 콜백은 `POST {백엔드 주소}/auth/refresh`를 `credentials: include`로 호출합니다. 현재 백엔드 응답 `{ accessToken, memberInfo }`를 사용하며, access token과 회원 정보는 Pinia 메모리에만 보관합니다. 일반 페이지 새로고침 시에도 refresh 요청으로 로그인 상태를 복원합니다. 발급 실패 시 콜백에서 재시도하거나 다시 로그인할 수 있습니다. 현재 단어장은 로그인 여부와 관계없이 기존 localStorage를 사용하며 서버 동기화는 포함하지 않습니다.
+인증 후 백엔드는 HttpOnly refresh 쿠키를 설정하고 프론트의 `/oauth/callback`으로 이동시킵니다. 콜백은 `POST {백엔드 주소}/api/auth/refresh`를 `credentials: include`로 호출합니다. 현재 백엔드 응답 `{ accessToken, memberInfo }`를 사용하며, access token과 회원 정보는 Pinia 메모리에만 보관합니다. 일반 페이지 새로고침 시에도 refresh 요청으로 로그인 상태를 복원합니다. 발급 실패 시 콜백에서 재시도하거나 다시 로그인할 수 있습니다. 현재 단어장은 로그인 여부와 관계없이 기존 localStorage를 사용하며 서버 동기화는 포함하지 않습니다.
 
-백엔드에는 프론트 origin에 대한 credential CORS 허용과 `front.domain` 설정이 필요합니다. 현재 확인된 개발 origin은 `http://localhost:5173`입니다. refresh 쿠키의 HttpOnly, Path(`/auth/refresh`), SameSite, Secure 설정은 백엔드가 담당하며 프론트는 쿠키를 읽거나 저장하지 않습니다. 쿠키의 Path는 포트를 구분하지 않고 해당 경로와 하위 경로에 적용됩니다. 운영 시 도메인·HTTPS 구성에 맞춘 쿠키/CORS 설정을 확인해야 합니다.
+백엔드에는 프론트 origin에 대한 credential CORS 허용과 `front.domain` 설정이 필요합니다. 현재 확인된 개발 origin은 `http://localhost:5173`입니다. refresh 쿠키의 HttpOnly, Path(요청 경로 `/api/auth/refresh`를 포함해야 함), SameSite, Secure 설정은 백엔드가 담당하며 프론트는 쿠키를 읽거나 저장하지 않습니다. 쿠키의 Path는 포트를 구분하지 않고 해당 경로와 하위 경로에 적용됩니다. 운영 시 도메인·HTTPS 구성에 맞춘 쿠키/CORS 설정을 확인해야 합니다.
 
 배포 서버는 `/oauth/callback`도 `index.html`로 연결해야 합니다. 백엔드 소스는 변경하지 않았습니다. 실제 구글 인증과 쿠키 연동은 실행 중인 백엔드 및 구글 OAuth 설정으로 별도 확인해야 합니다.
 
@@ -47,7 +53,15 @@ docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 ```sh
 npm run lint
 npm run lint:fix
+node scripts/check-auth.mjs
+node scripts/check-auth-expiry.mjs
 ```
+
+`check-auth-expiry.mjs`는 실제 Pinia 스토어와 API 클라이언트에 모의 서버 응답을 제공하여 만료 응답 자동 갱신, 동시 요청 공유, 요청 재시도, 실패·취소 처리를 검사합니다. 실제 서버의 JWT 검증은 포함하지 않습니다. 토큰 만료만으로 로그인 표시가 자동 해제되지는 않습니다.
+
+백엔드의 인증이 필요한 요청에는 `src/services/api.js`의 `apiFetch('/api/경로', options)`를 사용합니다(Pinia 초기화 이후 호출). 반환값은 Fetch의 `Response`이며, 호출부에서 `response.ok`와 응답 본문을 처리합니다. 메모리의 토큰을 `Authorization: Bearer` 헤더에 넣고, `401`과 `errorCode: ACCESS_TOKEN_EXPIRED`를 함께 받으면 쿠키를 포함해 `POST /api/auth/refresh`로 갱신한 뒤 원래 요청을 한 번 재시도합니다. 동시에 발생한 갱신은 공유하며, 갱신 실패 시 세션을 초기화하고 최초 401 응답을 반환합니다. 재시도도 실패하면 해당 응답을 반환하고 반복하지 않습니다. 요청 본문·헤더·메서드를 보존하며 취소된 요청은 재시도하지 않습니다.
+
+현재 단어장은 localStorage를 사용하여 연결할 보호 API가 아직 없습니다. 이후 백엔드 요청은 `apiFetch`를 통해 연결해야 자동 갱신이 적용됩니다. 인증 갱신 요청 자체와 별도 n8n AI 요청은 기존 클라이언트를 사용합니다.
 
 `lint`는 JavaScript 권장 규칙과 Vue 3 필수 규칙으로 `.js`, `.mjs`, `.cjs`, `.vue` 파일을 검사합니다. 엄격한 동등 비교와 `const` 사용도 검사하며, 경고가 있으면 실패합니다. `lint:fix`는 자동 수정 가능한 문제를 수정하므로 실행 후 변경 내용을 확인하세요.
 
@@ -67,8 +81,10 @@ npm run lint:fix
 
 | 경로 | 화면 |
 | --- | --- |
-| `/` | `/vocabulary`로 이동 |
+| `/` | 대문 페이지 및 영단어장 이동 버튼 |
 | `/vocabulary` | 단어장 (추가, 수정, 검색, 필터, 학습) |
+| `/self-test` | 셀프 영단어테스트 (개발 중) |
+| `/word-game` | 영단어게임 (개발 중) |
 | `/oauth/callback` | refresh 쿠키로 access token 발급 후 단어장 이동 |
 | 그 외 | 404 및 단어장 복귀 링크 |
 

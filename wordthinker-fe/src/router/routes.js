@@ -5,7 +5,12 @@ export const routes = [
     path: '/',
     component: DefaultLayout,
     children: [
-      { path: '', redirect: { name: 'vocabulary' } },
+      {
+        path: '',
+        name: 'home',
+        component: () => import('@/pages/HomePage.vue'),
+        meta: { title: '홈' },
+      },
       {
         path: 'oauth/callback',
         name: 'oauth-callback',
@@ -17,6 +22,20 @@ export const routes = [
         name: 'vocabulary',
         component: () => import('@/pages/VocabularyPage.vue'),
         meta: { title: '단어장' },
+      },
+      {
+        path: 'self-test',
+        name: 'self-test',
+        component: () => import('@/pages/ComingSoonPage.vue'),
+        props: { title: '셀프 영단어테스트', description: '외운 단어를 스스로 확인하는 공간을 준비하고 있어요.' },
+        meta: { title: '셀프 영단어테스트' },
+      },
+      {
+        path: 'word-game',
+        name: 'word-game',
+        component: () => import('@/pages/ComingSoonPage.vue'),
+        props: { title: '영단어게임', description: '단어를 더 즐겁게 익힐 수 있는 게임을 준비하고 있어요.' },
+        meta: { title: '영단어게임' },
       },
       {
         path: ':pathMatch(.*)*',
