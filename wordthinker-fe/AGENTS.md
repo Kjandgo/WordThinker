@@ -9,7 +9,7 @@
 - 로그인 후 헤더는 `memberInfo.imgUrl`의 프로필 사진을 원형으로 표시한다. 이미지 누락·로드 실패 시 사용자 이름 첫 글자를 표시하고 이미지 변경 시 재시도한다. 백엔드는 조회만 했다.
 
 - 헤더 안내 버튼을 구글 로그인 링크로 교체했다. 기본 백엔드는 `http://localhost:8080`이며 `VITE_BACKEND_URL`로 변경한다.
-- `/oauth/callback`에서 `POST /auth/refresh`를 credentials 포함으로 호출하고 `{ accessToken, memberInfo }`를 Pinia 메모리에만 저장한다. 새로고침 시 세션 복원, 중복 요청 공유, 15초 제한 및 콜백 이탈 시 취소를 처리한다.
+- `/oauth/callback`에서 `POST /api/auth/refresh`를 credentials 포함으로 호출하고 `{ accessToken, memberInfo }`를 Pinia 메모리에만 저장한다. 새로고침 시 세션 복원, 중복 요청 공유, 15초 제한 및 콜백 이탈 시 취소를 처리한다.
 - refresh 쿠키는 백엔드의 HttpOnly 및 Path 설정을 사용하며 프론트 저장소에 토큰을 영구 저장하지 않는다. 기존 단어 localStorage 및 AI 연동은 유지한다.
 - 사용자 요청으로 백엔드 파일은 조회만 했다. 기존 백엔드 변경을 보존한다. 실제 OAuth 인증 및 쿠키 연동은 실행 환경에서 별도 확인한다.
 
@@ -75,7 +75,7 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 ## PR 규칙
 
 - GitHub 대상 저장소는 `https://github.com/Kjandgo/WordThinker.git` (`Kjandgo/WordThinker`)이며 `origin`의 fetch/push 주소로 설정되어 있다.
-- 사용자가 PR 생성을 요청하면 이 저장소로 브랜치를 push하고 PR을 생성한다. 해당 요청의 변경 범위만 포함하고 기존 백엔드 사용자 변경은 임의로 커밋하지 않는다.
+- 사용자가 PR 생성을 요청하면 이 저장소로 브랜치를 push하고 PR을 생성한다. 프론트 요청의 변경 사항과 사용자가 만든 백엔드 변경 사항을 함께 커밋·push하여 포함한다. 백엔드 파일 내용은 절대 수정하지 않으며 기존 변경을 원문 그대로 보존한다.
 - PR은 하나의 목적에 집중하고, 무관한 리팩터링이나 전체 파일 포맷 변경을 포함하지 않는다.
 - 제목과 본문에 해결하려는 문제, 변경 후 동작, 수행한 검증을 명확하게 적는다.
 - UI 변경은 가능하면 스크린샷을 첨부하고, API·저장 형식·환경 설정 변경은 호환성과 필요한 적용 절차를 설명한다.
@@ -89,5 +89,5 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 - AI 서비스 또는 n8n 워크플로우 변경 시 `node scripts/check-ai-workflow.mjs`를 실행한다. 이 검증은 실제 AI 호출 없이 워크플로우 로직과 서비스 응답 처리를 확인한다.
 - JavaScript·Vue 코드 또는 ESLint 설정 변경 시 `npm run lint`를 실행한다. 자동 수정은 `npm run lint:fix`를 사용한다. 현재 `test` 스크립트는 없다.
 - UI 변경 시 `npm run dev`로 관련 기능을 수동 확인한다. 단어 추가·수정·삭제, 검색·필터, 학습 상태, 새로고침 후 저장 유지 중 변경에 영향을 받는 흐름을 점검한다.
-- 라우트 변경 시 `/`의 이동, `/vocabulary` 직접 접속, 새로고침, 404 화면을 확인한다. 정적 배포에서는 앱 경로를 `index.html`로 연결하는 서버 설정이 필요하다.
+- 라우트 변경 시 `/` 대문 페이지, 상단 메뉴 및 영단어장 이동 버튼, `/vocabulary`·`/self-test`·`/word-game` 직접 접속, 새로고침, 404 화면을 확인한다. 정적 배포에서는 앱 경로를 `index.html`로 연결하는 서버 설정이 필요하다.
 - AI UI 변경 시 성공·오류·타임아웃·취소와 기존 입력에 대한 제안 적용을 확인한다. 실제 n8n 연동 검증에는 실행 중인 n8n과 게시된 워크플로우가 필요하다.

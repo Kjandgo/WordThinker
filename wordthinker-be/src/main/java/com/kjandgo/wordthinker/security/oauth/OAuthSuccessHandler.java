@@ -42,22 +42,16 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         OAuth2AuthenticationToken oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
         String provider = oAuth2AuthenticationToken.getAuthorizedClientRegistrationId();
 
-        System.out.println("ID: " + user.getName());
-        System.out.println("Provider: " + oAuth2AuthenticationToken.getAuthorizedClientRegistrationId());
-        System.out.println("UserName: " + user.getUserName());
-        System.out.println("Email: " + user.getEmail());
-
         // 리프래쉬 토큰
         String refreshToken = jwtUtil.createRefreshToken(user.getMemberId() + ":" + provider + ":" + user.getName());
-        System.out.println("refreshToken: " + refreshToken);
 
         try {
             // HttpOnly 헤더
             ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                     .httpOnly(true)
-                    .secure(false) // 개발 환경만
+                    .secure(false) // 개발 환경만 false
                     .sameSite("Lax")
-                    .path("/auth/refresh")  // 쿠키가 이 경로 및 하위 경로로만 정보가 전송되도록 설정
+                    .path("/api/auth/refresh")  // 쿠키가 이 경로 및 하위 경로로만 정보가 전송되도록 설정
                     .maxAge(Duration.ofMillis(refreshExpirationTime))
                     .build();
 

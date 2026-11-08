@@ -14,16 +14,20 @@ import java.util.Map;
 
 @Slf4j
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/refresh")
-    public ResponseEntity<Map<String,Object>> refresh(
-            @CookieValue(name="refreshToken",required = false) String refreshToken){
+    public ResponseEntity<Map<String, Object>> refresh(
+            @CookieValue(name = "refreshToken", required = false) String refreshToken) {
 
-        if(refreshToken==null) return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).build();
+        if (refreshToken == null || refreshToken.isEmpty())
+            return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).body(Map.of(
+                    "errorCode", "REFRESH_TOKEN_NOT_EXISTS",
+                    "message", "Refresh token does not exist"
+            ));
 
         return ResponseEntity.ok(authService.issueAccessToken(refreshToken));
     }

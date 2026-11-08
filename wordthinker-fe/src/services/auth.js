@@ -2,7 +2,7 @@ export const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost
 export const googleLoginUrl = `${backendUrl}/oauth2/authorization/google`
 
 export async function requestAccessToken(signal) {
-  const response = await fetch(`${backendUrl}/auth/refresh`, {
+  const response = await fetch(`${backendUrl}/api/auth/refresh`, {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store',

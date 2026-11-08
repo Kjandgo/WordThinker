@@ -30,7 +30,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         //  JWT 검사 제외 경로
         if (
-                path.equals("/auth/refresh") ||
+                path.equals("/api/auth/refresh") ||
                         path.equals("/health") ||
                         path.startsWith("/swagger-ui") ||
                         path.equals("/swagger-ui.html") ||
@@ -66,19 +66,32 @@ public class JwtFilter extends OncePerRequestFilter {
             // 프론트로 엑세스 토큰 만료 메세지 전송
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"message\":\"access token expired\"}");
+            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_EXPIRED\"}");
+            response.getWriter().write("{\"message\":\"access token expired.\"}");
             return;
         } catch (io.jsonwebtoken.security.SecurityException | MalformedJwtException e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             log.info("유효하지 않은 JWT Token(값이 없음)");
+
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_INVALID\"}");
+            response.getWriter().write("{\"message\":\"access token invalid.\"}");
             return;
         } catch (UnsupportedJwtException e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             log.info("지원하지 않는 JWT Token");
+
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"errorCode\":\"UNSUPPORTED_ACCESS_TOKEN\"}");
+            response.getWriter().write("{\"message\":\"unsupported access token.\"}");
             return;
         } catch (IllegalArgumentException e) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             log.info("토큰의 클레임이 없음");
+
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"errorCode\":\"CLAIM_NOT_EXISTS\"}");
+            response.getWriter().write("{\"message\":\"claim not exists.\"}");
             return;
         }
 
