@@ -33,9 +33,6 @@ public class AuthServiceImpl implements AuthService {
         // 토큰에 있는 claims 추출
         Claims refreshClaims = jwtUtil.parseRefreshToken(refreshToken);
 
-        // refresh token이 아닐 경우 예외 발생
-        if (!"refresh".equals(refreshClaims.get("type", String.class))) throw new BadCredentialsException("Invalid refresh token");
-
         // redis에 저장된 refresh token 비교
         String memberId = refreshClaims.getSubject().split(":")[0];
         String redisRefreshToken = redisTemplate.opsForValue().get("RT:" + memberId);

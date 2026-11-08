@@ -45,7 +45,9 @@ public class JwtUtil {
 
     public Authentication getAuthentication(String token) throws io.jsonwebtoken.security.SecurityException, MalformedJwtException, ExpiredJwtException, UnsupportedJwtException, IllegalArgumentException {
         Claims claims = parseAccessToken(token);
-        JwtPrincipal jwtPrincipal = memberqueryService.findPrincipalByMemberId(claims.getSubject().split(":")[0]);
+        // db 가서 사용자 검색해야하나 아님 db 왔다갔다 없이 해야하나...
+//        JwtPrincipal jwtPrincipal = memberqueryService.findPrincipalByMemberId(claims.getSubject().split(":")[0]);
+        JwtPrincipal jwtPrincipal = new JwtPrincipal(Long.parseLong(claims.getSubject().split(":")[0]),claims.get("role",String.class));
 
         List<GrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + jwtPrincipal.getRole())
@@ -80,14 +82,13 @@ public class JwtUtil {
     }
 
     public String createAccessToken(String subject) {
-        Claims accessClaims = Jwts.claims()
-                .subject(subject)
-                .add("iss", "wordthinker")
-                .add("role", "USER")
-                .add("type","access")
-                .build();
-
-        return Jwts.builder().claims(accessClaims)
+        return Jwts.builder().claims(Jwts.claims()
+                        .subject(subject)
+                        .add("iss", "wordthinker")
+                        .add("role", "USER")
+                        .add("type", "access")
+                        .build()
+                )
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis()
                         + env.getRequiredProperty("token.access_expiration_time", Long.class)))
@@ -96,13 +97,12 @@ public class JwtUtil {
     }
 
     public String createRefreshToken(String subject) {
-        Claims refreshClaims = Jwts.claims()
-                .subject(subject)
-                .add("iss", "wordthinker")
-                .add("type","refresh")
-                .build();
-
-        return Jwts.builder().claims(refreshClaims)
+        return Jwts.builder().claims(Jwts.claims()
+                        .subject(subject)
+                        .add("iss", "wordthinker")
+                        .add("type", "refresh")
+                        .build()
+                )
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis()
                         + env.getRequiredProperty("token.refresh_expiration_time", Long.class)))
