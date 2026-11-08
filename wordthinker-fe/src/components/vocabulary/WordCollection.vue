@@ -26,10 +26,13 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>
     </div>
-    <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
+    <div class="table-toolbar">
+      <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
       <button :disabled="!words.length" :aria-pressed="allWordsHidden" @click="toggleAll('words')">{{ allWordsHidden ? '영단어 전체 보기' : '영단어 전체 가리기' }}</button>
       <button :disabled="!words.length" :aria-pressed="allMeaningsHidden" @click="toggleAll('meanings')">{{ allMeaningsHidden ? '뜻 전체 보기' : '뜻 전체 가리기' }}</button>
       <small>현재 검색·필터 결과에 적용됩니다.</small>
+      </div>
+      <button class="add-word-button" type="button" @click="$emit('add')">＋ 새 단어 추가</button>
     </div>
     <p id="conceal-hint" class="conceal-hint">각 행에서 영단어와 뜻을 따로 가릴 수 있습니다. 둘 중 하나를 가리면 해당 예문도 숨겨집니다.</p>
     <div v-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
@@ -72,17 +75,22 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 </template>
 
 <style scoped>
+.table-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.add-word-button{flex-shrink:0;min-height:38px;padding:8px 18px;border:1px solid var(--green);border-radius:6px;background:var(--green);color:white;font-size:12px;font-weight:600;white-space:nowrap}
+.add-word-button:hover{border-color:var(--ink);background:var(--ink)}
+.add-word-button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .conceal-hint{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
 .table-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
-.word-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px}
+.word-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:13px}
 .status-col{width:120px}.word-col{width:18%}.meaning-col{width:22%}.visibility-col{width:140px}.actions-col{width:100px}
-.bulk-visibility{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.bulk-visibility{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
 .bulk-visibility button{min-width:140px;min-height:38px;padding:8px 12px;border:1px solid var(--green);border-radius:4px;background:transparent;color:var(--green);font-size:12px}
 .bulk-visibility button[aria-pressed="true"]{background:var(--green);color:white}
 .bulk-visibility button:disabled{opacity:.5;cursor:not-allowed}
 .bulk-visibility button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .bulk-visibility small{color:var(--muted);font-size:11px}
-.word-table th,.word-table td{padding:18px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:520px){.bulk-visibility button{min-width:0;padding:8px;font-size:11px}.add-word-button{padding:8px 10px;font-size:11px}}
+.word-table th,.word-table td{padding:18px 16px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .word-table thead{background:var(--mint);color:var(--green);font-size:12px}
 .word-table thead th{white-space:nowrap}
 .word-table tbody tr:last-child>*{border-bottom:0}
@@ -93,12 +101,18 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .concealed{color:var(--muted);font:500 12px/1.8 'Noto Sans KR',sans-serif}
 .learning-toggle{width:88px;height:36px;padding:0;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--green);font-size:11px;white-space:nowrap}
 .learning-toggle[aria-pressed="true"]{background:var(--green);color:white}
-.row-visibility{display:grid;gap:12px;white-space:nowrap}
-.row-visibility label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
-.row-visibility input{width:16px;height:16px;margin:0;accent-color:var(--green)}
-.row-actions{display:flex;gap:8px}
-.row-actions button{min-height:36px;padding:6px;border:0;background:transparent;color:var(--green);font-size:12px;white-space:nowrap}
-.row-actions button:last-child{color:#a54436}
+.row-visibility{display:grid;justify-content:center;gap:8px;white-space:nowrap}
+.row-visibility label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--muted);font-size:11px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.row-visibility label:hover{border-color:var(--green);color:var(--green);background:#f0f4ee}
+.row-visibility label:has(input:checked){border-color:var(--green);background:var(--mint);color:var(--green);font-weight:600}
+.row-visibility label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.row-visibility input{flex-shrink:0;width:16px;height:16px;margin:0;accent-color:var(--green)}
+.row-actions{display:grid;justify-content:center;gap:8px}
+.row-actions button{min-width:64px;min-height:36px;padding:7px 12px;border:1px solid #b6cbbb;border-radius:6px;background:var(--mint);color:var(--green);font-size:12px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.row-actions button:hover{border-color:var(--green);background:var(--green);color:white}
+.row-actions button:last-child{border-color:#e7c9c2;background:#fbefec;color:#a54436}
+.row-actions button:last-child:hover{border-color:#a54436;background:#a54436;color:white}
+.row-actions button:active{box-shadow:inset 0 2px 4px #17201c20}
 .table-scroll:focus-visible,.word-table button:focus-visible,.word-table input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>

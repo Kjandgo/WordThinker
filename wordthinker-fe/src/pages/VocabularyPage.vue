@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue'
-import HeroSection from '@/components/vocabulary/HeroSection.vue'
 import VocabularyStats from '@/components/vocabulary/VocabularyStats.vue'
 import WordCollection from '@/components/vocabulary/WordCollection.vue'
 import WordFormModal from '@/components/vocabulary/WordFormModal.vue'
@@ -19,11 +18,12 @@ function openForm(word = null) {
 </script>
 
 <template>
-  <HeroSection
-    :can-study="vocabulary.visibleWords.value.length > 0"
-    @add="openForm()"
-    @study="studyOpen = true"
-  />
+  <div class="vocabulary-heading">
+    <h1>영단어장</h1>
+    <div class="vocabulary-actions">
+      <button class="secondary" :disabled="!vocabulary.visibleWords.value.length" @click="studyOpen = true">플래시카드 학습 →</button>
+    </div>
+  </div>
   <VocabularyStats
     :total="vocabulary.words.value.length"
     :learned="vocabulary.learnedCount.value"
@@ -41,6 +41,7 @@ function openForm(word = null) {
   />
   <WordFormModal
     v-if="formOpen"
+    :key="editingWord?.id ?? 'new-word'"
     :word="editingWord"
     :words="vocabulary.words.value"
     @close="formOpen = false"
@@ -53,3 +54,12 @@ function openForm(word = null) {
     @toggle="vocabulary.toggleLearned"
   />
 </template>
+
+<style scoped>
+.vocabulary-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:28px 0}
+.vocabulary-heading h1{margin:0;font-size:24px;font-weight:600;letter-spacing:-.8px}
+.vocabulary-actions{display:flex;flex-wrap:wrap;gap:10px}
+.vocabulary-actions button{min-height:44px;padding:10px 16px;border-radius:6px;font-size:12px;font-weight:600}
+.vocabulary-actions button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:520px){.vocabulary-heading{align-items:flex-start;flex-direction:column}.vocabulary-actions{width:100%}.vocabulary-actions button{flex:1;padding:10px}}
+</style>

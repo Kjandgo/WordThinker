@@ -11,6 +11,7 @@ import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -53,19 +54,29 @@ public class JwtUtil {
     }
 
     public Claims parseAccessToken(String token){
-        return Jwts.parser()
+        Claims claims = Jwts.parser()
                 .verifyWith(accessKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+        if (!"access".equals(claims.get("type", String.class))
+                || !"wordthinker".equals(claims.get("iss", String.class))) {
+            throw new BadCredentialsException("Invalid access token");
+        }
+        return claims;
     }
 
     public Claims parseRefreshToken(String token){
-        return Jwts.parser()
+                Claims claims = Jwts.parser()
                 .verifyWith(refreshKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+        if (!"refresh".equals(claims.get("type", String.class))
+                || !"wordthinker".equals(claims.get("iss", String.class))) {
+            throw new BadCredentialsException("Invalid refresh token");
+        }
+        return claims;
     }
 
     public String createAccessToken(String subject) {
@@ -78,7 +89,8 @@ public class JwtUtil {
 
         return Jwts.builder().claims(accessClaims)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + env.getRequiredProperty("token.access_expiration_time", Long.class)))
+                .expiration(new Date(System.currentTimeMillis()
+                        + env.getRequiredProperty("token.access_expiration_time", Long.class)))
                 .signWith(accessKey, Jwts.SIG.HS512)
                 .compact();
     }
@@ -92,7 +104,8 @@ public class JwtUtil {
 
         return Jwts.builder().claims(refreshClaims)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + env.getRequiredProperty("token.refresh_expiration_time", Long.class)))
+                .expiration(new Date(System.currentTimeMillis()
+                        + env.getRequiredProperty("token.refresh_expiration_time", Long.class)))
                 .signWith(refreshKey, Jwts.SIG.HS512)
                 .compact();
     }
