@@ -1,29 +1,30 @@
-﻿# 현재 작업 체크포인트
+# 현재 작업 체크포인트
 
-- 갱신일: 2026-11-08
-- 상태: develop 대상 PR 제출 준비, 검증 완료
-
-## 목표와 제약
-- 오늘 작업 전체를 커밋·push하고 Kjandgo/WordThinker의 develop 대상 PR 생성.
-- 사용자 백엔드 변경은 원문 그대로 포함. 기존 test/ 삭제 및 푸터 변경 포함.
+- 갱신일: 2026-11-10
+- 상태: 로그아웃 프론트 구현 완료, 서버 쿠키 계약 확인 필요
 
 ## 진행
-- 홈·준비 중 페이지, 상단 메뉴·프로필, 단어장 정렬·버튼·비모달 대화박스 개선.
-- /api/auth/refresh 경로 및 ACCESS_TOKEN_EXPIRED 자동 갱신·1회 재시도 구현.
-- 원격 develop fetch 완료. 기존 HEAD는 develop에 포함됨.
+- 로그인 hover 안내 유지. AppHeader.vue 프로필 메뉴에 로그아웃 연결.
+- services/auth.js에서 POST /api/auth/logout, credentials 및 Bearer 전송.
+- stores/auth.js에서 성공 시 메모리 세션 정리, 실패 안내·재시도, 중복 방지, 15초 제한, refresh 경합 방지.
+- README 및 [로그아웃 인계](../logout-api-handoff.md) 갱신.
 
 ## 검증
 - npm run lint 통과.
-- node scripts/check-auth.mjs, node scripts/check-auth-expiry.mjs, node scripts/check-ai-workflow.mjs 통과.
-- npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-pr-20261108-build 통과.
-- git diff --check 통과.
-- 실제 브라우저 수동 검증, 서버 OAuth·JWT·쿠키 통합 검증 및 백엔드 빌드 미실행.
+- node scripts/check-logout.mjs, check-auth.mjs, check-auth-expiry.mjs 통과.
+- npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-logout-build 통과.
+- 브라우저는 이전 연결 시 Browser is not available: iab. 화면 수동 확인 및 실제 서버 쿠키 통합 검증 미실행.
 
-## 남은 연동 확인
-- JwtFilter가 errorCode 객체와 message 객체를 연속 출력하여 유효한 단일 JSON이 아님. 프론트 response.json() 실패 시 자동 갱신되지 않음. 백엔드는 수정하지 않고 PR에 명시.
-- 백엔드 확인 요청: 오류 응답을 errorCode와 message가 함께 있는 단일 JSON 객체로 반환하는 계약 필요. 다른 JWT 오류도 동일 확인 필요.
-- 로그아웃 계약 미정으로 메뉴 비활성화 유지: [인계](../logout-api-handoff.md).
-- 브랜치 커밋·push 및 develop 대상 PR 생성 후 URL 보고.
+## 제약과 남은 연동
+- 백엔드 AuthController.java, AuthService.java, AuthServiceImpl.java 기존 변경 원문 보존. 백엔드는 수정하지 않음.
+- OAuthSuccessHandler 쿠키 발급 Path /api/auth와 logout 삭제 Path / 불일치. 새 쿠키는 logout에 전달되지만 삭제 경로가 달라 백엔드 조정 필요.
+- JwtFilter의 logout Bearer 검사 및 만료 토큰 처리 확인 필요. 자세한 사항은 인계 참조.
+- 이전 PR와 미완료 연동 기록: [이전 체크포인트](archive/2026-11-10-before-login-hint.md).
 
-## 참고
-- [이전 상세 작업 및 보존 기록](archive/2026-11-08-before-develop-pr.md)
+## PR 준비 검증
+- origin/develop fetch 후 HEAD와 동일 기준 확인.
+- 프론트 lint, check-logout/auth/auth-expiry/ai-workflow, 임시 경로 프로덕션 빌드 통과.
+- 백엔드 gradlew.bat compileJava --no-daemon 통과. 서버·Redis·OAuth 통합 테스트 미실행.
+- git diff --check 프론트·문서 통과. 백엔드 기존 AuthController 공백 경고는 원문 보존.
+- 사용자 백엔드 변경 4개 파일 전체 포함. 세션별 Redis 키 변경 및 알려진 연동 문제는 인계 문서 참조.
+- 브랜치 feat/login-tooltip-logout-20261110에서 develop 대상 PR 제출.

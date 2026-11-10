@@ -1,6 +1,19 @@
 export const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080').replace(/\/$/, '')
 export const googleLoginUrl = `${backendUrl}/oauth2/authorization/google`
 
+export async function requestLogout(accessToken, signal) {
+  const response = await fetch(`${backendUrl}/api/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+    signal,
+  })
+  if (!response.ok) {
+    throw new Error('로그아웃하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+  }
+}
+
 export async function requestAccessToken(signal) {
   const response = await fetch(`${backendUrl}/api/auth/refresh`, {
     method: 'POST',
