@@ -42,7 +42,7 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
         OAuth2AuthenticationToken oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
         String provider = oAuth2AuthenticationToken.getAuthorizedClientRegistrationId();
-        String sid = UUID.randomUUID().toString();  // 각 기기별 세션 id 생성
+        String sid = UUID.randomUUID().toString();  // 각 기기별 세션 id
 
         // 리프래쉬 토큰
         String refreshToken = jwtUtil.createRefreshToken(user.getMemberId() + ":" + provider + ":" + user.getName() + ":" + sid);
@@ -73,7 +73,6 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
                     env.getRequiredProperty("front.domain") + "/oauth/callback"
             );
         } catch (Exception e) {
-            log.info("오류 - {}", e.getMessage());
             throw new RedisException("Refresh Token 저장 실패", e);
         }
 

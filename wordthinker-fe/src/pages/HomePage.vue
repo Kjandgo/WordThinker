@@ -42,6 +42,7 @@ const destinations = [
 
 <style scoped>
 .welcome { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: center; padding: 88px 0 76px; }
+.welcome > *, .path-grid > * { min-width: 0; overflow-wrap: anywhere; }
 .welcome h1 { margin: 24px 0; font-size: clamp(36px, 4.5vw, 58px); line-height: 1.35; letter-spacing: -2.5px; font-weight: 600; }
 .welcome h1 em { color: var(--green); font-style: normal; }
 .welcome-description { color: var(--muted); font-size: 15px; line-height: 1.9; }

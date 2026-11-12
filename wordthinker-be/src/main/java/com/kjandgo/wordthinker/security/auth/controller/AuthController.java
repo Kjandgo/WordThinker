@@ -1,12 +1,14 @@
 package com.kjandgo.wordthinker.security.auth.controller;
 
 import com.kjandgo.wordthinker.security.auth.service.AuthService;
+import io.lettuce.core.RedisException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,17 +25,25 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<Map<String, Object>> refresh(
-            @CookieValue(name = "refreshToken", required = false) String refreshToken) {
+            @CookieValue(name = "refreshToken", required = false) String refreshToken,
+            HttpServletResponse response) {
+        try {
+            if (refreshToken == null || refreshToken.isEmpty())
+                return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).body(Map.of(
+                        "errorCode", "REFRESH_TOKEN_NOT_EXISTS",
+                        "message", "Refresh token does not exist"
+                ));
 
-        if (refreshToken == null || refreshToken.isEmpty())
+            return ResponseEntity.ok(authService.issueAccessToken(refreshToken, response));
+
+        } catch (BadCredentialsException | RedisException e) {
             return ResponseEntity.status(HttpServletResponse.SC_UNAUTHORIZED).body(Map.of(
-                    "errorCode", "REFRESH_TOKEN_NOT_EXISTS",
-                    "message", "Refresh token does not exist"
+                    "errorCode", "INVALID_REFRESH_TOKEN",
+                    "message", e.getMessage()
             ));
-
-        return ResponseEntity.ok(authService.issueAccessToken(refreshToken));
+        }
     }
-    
+
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
             @CookieValue(name = "refreshToken", required = false) String refreshToken,

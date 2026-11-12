@@ -44,24 +44,24 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
         </thead>
         <tbody>
           <tr v-for="(word, index) in words" :key="word.id" :class="{ learned: word.learned }">
-            <td>
+            <td data-label="학습 상태">
               <button class="learning-toggle" :aria-pressed="word.learned" :aria-label="`${index + 1}번째 단어 학습 완료`" @click="$emit('toggle', word)">
                 {{ word.learned ? '✓ 외운 단어' : '학습 중' }}
               </button>
             </td>
             <th scope="row" class="word-cell" :class="{ concealed: hiddenWords.includes(word.id) }">{{ hiddenWords.includes(word.id) ? '영단어 숨김' : word.word }}</th>
-            <td class="meaning-cell" :class="{ concealed: hiddenMeanings.includes(word.id) }">{{ hiddenMeanings.includes(word.id) ? '뜻 숨김' : word.meaning }}</td>
-            <td class="example-cell">
+            <td data-label="뜻" class="meaning-cell" :class="{ concealed: hiddenMeanings.includes(word.id) }">{{ hiddenMeanings.includes(word.id) ? '뜻 숨김' : word.meaning }}</td>
+            <td data-label="예문" class="example-cell">
               <span v-if="hiddenWords.includes(word.id) || hiddenMeanings.includes(word.id)" class="concealed">예문 숨김</span>
               <span v-else>{{ word.example || '—' }}</span>
             </td>
-            <td>
+            <td data-label="가리기">
               <div class="row-visibility">
                 <label><input v-model="hiddenWords" type="checkbox" :value="word.id" :aria-label="`${index + 1}번째 영단어 가리기`"> 영단어 가리기</label>
                 <label><input v-model="hiddenMeanings" type="checkbox" :value="word.id" :aria-label="`${index + 1}번째 뜻 가리기`"> 뜻 가리기</label>
               </div>
             </td>
-            <td><div class="row-actions"><button :aria-label="`${index + 1}번째 단어 수정`" @click="$emit('edit', word)">수정</button><button :aria-label="`${index + 1}번째 단어 삭제`" @click="$emit('remove', word)">삭제</button></div></td>
+            <td data-label="관리"><div class="row-actions"><button :aria-label="`${index + 1}번째 단어 수정`" @click="$emit('edit', word)">수정</button><button :aria-label="`${index + 1}번째 단어 삭제`" @click="$emit('remove', word)">삭제</button></div></td>
           </tr>
         </tbody>
       </table>
@@ -115,4 +115,24 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .row-actions button:active{box-shadow:inset 0 2px 4px #17201c20}
 .table-scroll:focus-visible,.word-table button:focus-visible,.word-table input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media (max-width: 600px) {
+  .table-toolbar { flex-direction: column; }
+  .bulk-visibility { width: 100%; }
+  .bulk-visibility button { flex: 1; min-height: 44px; }
+  .bulk-visibility small { width: 100%; }
+  .add-word-button { width: 100%; min-height: 44px; }
+  .table-scroll { border: 0; background: transparent; }
+  .word-table { display: block; min-width: 0; }
+  .word-table colgroup { display: none; }
+  .word-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .word-table tbody { display: grid; gap: 16px; }
+  .word-table tbody tr { display: flex; flex-direction: column; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .word-table th, .word-table td { display: block; width: 100%; min-width: 0; max-width: none; padding: 12px 0; border: 0; text-align: left; }
+  .word-table td::before { content: attr(data-label); display: block; margin-bottom: 8px; color: var(--muted); font: 500 12px 'Noto Sans KR', sans-serif; }
+  .word-table .word-cell { order: -1; padding-top: 0; font-size: 30px; }
+  .row-visibility, .row-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; }
+  .row-visibility label, .row-actions button { flex: 1; min-height: 44px; }
+  .learning-toggle { height: 44px; }
+}
 </style>

@@ -23,6 +23,7 @@ import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class JwtUtil {
@@ -101,6 +102,7 @@ public class JwtUtil {
                         .subject(subject)
                         .add("iss", "wordthinker")
                         .add("type", "refresh")
+                        .id(UUID.randomUUID().toString())       // 토큰 고유 id
                         .build()
                 )
                 .issuedAt(new Date())

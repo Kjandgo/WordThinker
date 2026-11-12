@@ -330,4 +330,12 @@ watch(profileImage, () => { imageFailed.value = false })
   font-size: 16px;
   font-weight: 700;
 }
+
+@media (max-width: 600px) {
+  .main-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .main-nav a { justify-content: center; padding: 8px 2px; font-size: 11px; white-space: normal; text-align: center; }
+  .brand { font-size: 20px; gap: 6px; }
+  .profile-dropdown { width: min(240px, calc(100vw - 48px)); }
+  .logout-button { min-height: 44px; }
+}
 </style>
