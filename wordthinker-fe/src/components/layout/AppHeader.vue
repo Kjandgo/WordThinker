@@ -51,6 +51,7 @@ watch(profileImage, () => { imageFailed.value = false })
       <RouterLink :to="{ name: 'self-test' }">셀프 영단어테스트</RouterLink>
       <RouterLink :to="{ name: 'word-game' }">영단어게임</RouterLink>
     </nav>
+    <Transition name="auth-fade" mode="out-in">
     <span v-if="auth.loading" class="auth-status" role="status">로그인 확인 중…</span>
     <div
       v-else-if="auth.isAuthenticated"
@@ -109,10 +110,28 @@ watch(profileImage, () => { imageFailed.value = false })
         <path fill="#ea4335" d="M12 5.95c1.47 0 2.79.51 3.82 1.51l2.86-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.48l3.34 2.59C7.19 7.71 9.4 5.95 12 5.95Z" />
       </svg>
     </a>
+    </Transition>
   </header>
 </template>
 
 <style scoped>
+.auth-fade-enter-active,
+.auth-fade-leave-active {
+  transition: opacity 180ms ease;
+}
+
+.auth-fade-enter-from,
+.auth-fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-fade-enter-active,
+  .auth-fade-leave-active {
+    transition: none;
+  }
+}
+
 .topbar {
   gap: 24px;
 }

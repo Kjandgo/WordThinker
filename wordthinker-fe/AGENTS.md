@@ -74,6 +74,8 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 
 ## PR 규칙
 
+- PR의 기본 대상(base) 브랜치는 `develop`이다. 사용자가 다른 대상을 명시한 경우에만 변경한다.
+
 - GitHub 대상 저장소는 `https://github.com/Kjandgo/WordThinker.git` (`Kjandgo/WordThinker`)이며 `origin`의 fetch/push 주소로 설정되어 있다.
 - 사용자가 PR 생성을 요청하면 이 저장소로 브랜치를 push하고 PR을 생성한다. 프론트 요청의 변경 사항과 사용자가 만든 백엔드 변경 사항을 함께 커밋·push하여 포함한다. 백엔드 파일 내용은 절대 수정하지 않으며 기존 변경을 원문 그대로 보존한다.
 - PR은 하나의 목적에 집중하고, 무관한 리팩터링이나 전체 파일 포맷 변경을 포함하지 않는다.
