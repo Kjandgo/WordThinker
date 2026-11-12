@@ -1,30 +1,29 @@
-# 현재 작업 체크포인트
+﻿# 현재 작업 체크포인트
 
-- 갱신일: 2026-11-10
-- 상태: 로그아웃 프론트 구현 완료, 서버 쿠키 계약 확인 필요
+- 갱신일: 2026-11-12
+- 상태: 페이지 페이드 구현 완료, 브라우저 수동 확인 미실행
+- 추가 요청: 로그아웃 성공 시 헤더 프로필 → 구글 로그인 버튼 전환에도 180ms 페이드 적용 완료.
 
-## 진행
-- 로그인 hover 안내 유지. AppHeader.vue 프로필 메뉴에 로그아웃 연결.
-- services/auth.js에서 POST /api/auth/logout, credentials 및 Bearer 전송.
-- stores/auth.js에서 성공 시 메모리 세션 정리, 실패 안내·재시도, 중복 방지, 15초 제한, refresh 경합 방지.
-- README 및 [로그아웃 인계](../logout-api-handoff.md) 갱신.
+## 목표와 완료 조건
+- 모든 페이지 전환에 페이드 인·아웃 적용.
+
+## 제약과 보존할 변경
+- 시작 전 변경: 루트 AGENTS.md, 프론트 AGENTS.md, docs/context/current.md 및 미추적 백엔드 words/ 디렉터리. 기존 변경 보존, 백엔드 수정 없음.
+- PR 기본 대상 develop. 이번 요청에는 커밋·PR 생성 없음.
+- 이전 작업 및 인증 연동 미완료 사항: [이전 체크포인트](archive/2026-11-12-before-page-fade.md).
+
+## 진행과 결정
+- DefaultLayout.vue의 RouterView 슬롯과 Transition(out-in, appear)으로 모든 하위 페이지의 본문에 180ms opacity 전환 적용.
+- 다중 루트 페이지를 지원하는 공통 래퍼와 route.path 키로 동일 컴포넌트인 self-test/word-game 사이에도 전환 적용.
+- 헤더·푸터 유지, prefers-reduced-motion에서 전환 생략. README 설명 갱신.
 
 ## 검증
+- 로그아웃 효과 변경 후 npm run lint, node scripts/check-logout.mjs 및 임시 경로 wordthinker-logout-fade-build 프로덕션 빌드 통과. 브라우저 연결 불가로 화면 수동 확인 미실행.
 - npm run lint 통과.
-- node scripts/check-logout.mjs, check-auth.mjs, check-auth-expiry.mjs 통과.
-- npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-logout-build 통과.
-- 브라우저는 이전 연결 시 Browser is not available: iab. 화면 수동 확인 및 실제 서버 쿠키 통합 검증 미실행.
+- npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-page-fade-build 통과.
+- npm run dev -- --host 127.0.0.1 정상 실행(5173).
+- 브라우저 연결 시 Browser is not available: iab. 실제 페이지 이동·첫 표시·빠른 연속 이동·동작 줄이기 시각 검증 미실행.
+- 사용자에게 앱 접속 전 내장 브라우저 연결 단계 실패이며 정확한 원인은 오류 메시지만으로 확인할 수 없다고 안내.
 
-## 제약과 남은 연동
-- 백엔드 AuthController.java, AuthService.java, AuthServiceImpl.java 기존 변경 원문 보존. 백엔드는 수정하지 않음.
-- OAuthSuccessHandler 쿠키 발급 Path /api/auth와 logout 삭제 Path / 불일치. 새 쿠키는 logout에 전달되지만 삭제 경로가 달라 백엔드 조정 필요.
-- JwtFilter의 logout Bearer 검사 및 만료 토큰 처리 확인 필요. 자세한 사항은 인계 참조.
-- 이전 PR와 미완료 연동 기록: [이전 체크포인트](archive/2026-11-10-before-login-hint.md).
-
-## PR 준비 검증
-- origin/develop fetch 후 HEAD와 동일 기준 확인.
-- 프론트 lint, check-logout/auth/auth-expiry/ai-workflow, 임시 경로 프로덕션 빌드 통과.
-- 백엔드 gradlew.bat compileJava --no-daemon 통과. 서버·Redis·OAuth 통합 테스트 미실행.
-- git diff --check 프론트·문서 통과. 백엔드 기존 AuthController 공백 경고는 원문 보존.
-- 사용자 백엔드 변경 4개 파일 전체 포함. 세션별 Redis 키 변경 및 알려진 연동 문제는 인계 문서 참조.
-- 브랜치 feat/login-tooltip-logout-20261110에서 develop 대상 PR 제출.
+## 남은 작업과 다음 행동
+- 브라우저 연결 복구 후 페이지 이동과 전환 효과 수동 확인.
