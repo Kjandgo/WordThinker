@@ -119,4 +119,9 @@ function submit() {
 .ai-actions span { color: var(--muted); font-size: 11px; }
 .ai-suggestion { margin-top: 14px; padding: 14px; border: 1px solid var(--line); background: var(--cream); font-size: 12px; overflow-wrap: anywhere; }
 .modal .ai-message { margin: 12px 0 0; color: var(--green); font-size: 11px; }
+@media (max-width: 600px) {
+  .word-dialog { inset: auto 12px 12px; width: auto; max-height: calc(100dvh - 24px); }
+  .modal { padding: 36px 20px 20px; }
+  .ai-lookup, .ai-suggestion button { min-height: 44px; }
+}
 </style>

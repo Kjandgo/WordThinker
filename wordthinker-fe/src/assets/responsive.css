@@ -1,0 +1,27 @@
+.page-content { min-width: 0; }
+.stats { grid-template-columns: 1fr 1fr 2fr; }
+.stats > :last-child { border-right: 0; }
+.backdrop { overflow-y: auto; }
+.study-modal { max-height: calc(100dvh - 40px); overflow-y: auto; }
+.flashcard strong, .flashcard p { max-width: 100%; overflow-wrap: anywhere; }
+
+@media (max-width: 800px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stats .progress { grid-column: 1 / -1; }
+  .toolbar nav button { min-height: 44px; }
+}
+
+@media (max-width: 600px) {
+  .search input, .modal input, .modal textarea { font-size: 16px; min-width: 0; }
+  .search { min-height: 48px; }
+  .collection > header { flex-wrap: wrap; gap: 12px; }
+  .collection > header > div { min-width: 0; }
+  .stats > div { padding: 20px 16px; }
+  .stats > div:nth-child(2) { border-right: 0; }
+  .backdrop { padding: 12px; }
+  .study-modal { padding: 48px 20px 20px; max-height: calc(100dvh - 24px); }
+  .study-modal .flashcard { min-height: 240px; padding: 24px 16px; }
+  .flashcard strong { font-size: clamp(26px, 8vw, 36px); }
+  .close { width: 44px; height: 44px; top: 0; right: 0; }
+  .modal-actions button { min-height: 44px; }
+}
