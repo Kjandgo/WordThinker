@@ -24,7 +24,7 @@
 - WordThinker는 영단어와 한국어 뜻, 영어 예문을 관리하는 개인 단어장이다.
 - Vue 3, Vite, Vue Router, Pinia를 사용하는 JavaScript ES Modules 프로젝트다.
 - 단어 추가·수정·삭제, 검색·필터, 학습 상태 관리, 학습 모달을 제공한다.
-- 단어 데이터는 브라우저 localStorage에 저장하며, AI 뜻 조회는 n8n 웹훅을 통해 처리한다.
+- 비회원 단어는 기존 localStorage에, 회원 단어는 백엔드에 저장한다. 단어·뜻·예문은 수동 입력하며 AI 뜻 조회 기능은 제거했다.
 - Node.js 버전은 `package.json`의 `engines` 조건을 따른다. 의존성 설치와 실행은 npm을 사용한다.
 
 ## 디렉토리 구조
@@ -88,7 +88,7 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 
 - 문서만 변경한 경우에는 내용과 경로, 명령어의 정확성을 확인한다.
 - 앱 코드나 빌드 설정 변경 시 `npm run build`로 프로덕션 빌드를 확인한다.
-- AI 서비스 또는 n8n 워크플로우 변경 시 `node scripts/check-ai-workflow.mjs`를 실행한다. 이 검증은 실제 AI 호출 없이 워크플로우 로직과 서비스 응답 처리를 확인한다.
+- 저장 및 단어 API 변경 시 `node scripts/check-vocabulary.mjs`로 저장소 분리와 API 요청을 모의 검증한다.
 - JavaScript·Vue 코드 또는 ESLint 설정 변경 시 `npm run lint`를 실행한다. 자동 수정은 `npm run lint:fix`를 사용한다. 현재 `test` 스크립트는 없다.
 - UI 변경 시 `npm run dev`로 관련 기능을 수동 확인한다. 단어 추가·수정·삭제, 검색·필터, 학습 상태, 새로고침 후 저장 유지 중 변경에 영향을 받는 흐름을 점검한다.
 - 라우트 변경 시 `/` 대문 페이지, 상단 메뉴 및 영단어장 이동 버튼, `/vocabulary`·`/self-test`·`/word-game` 직접 접속, 새로고침, 404 화면을 확인한다. 정적 배포에서는 앱 경로를 `index.html`로 연결하는 서버 설정이 필요하다.

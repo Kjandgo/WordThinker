@@ -47,7 +47,7 @@ public class AuthServiceImpl implements AuthService {
         String memberId = refreshClaims.getSubject().split(":")[0];
         String sid = refreshClaims.getSubject().split(":")[3];
         String newRefreshToken = jwtUtil.createRefreshToken(refreshClaims.getSubject());
-        if (rotateRefreshToken(
+        if (!rotateRefreshToken(
                 "RT:" + memberId + ":" + sid,
                 refreshToken,
                 newRefreshToken,
