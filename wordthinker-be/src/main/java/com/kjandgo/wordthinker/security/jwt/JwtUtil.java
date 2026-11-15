@@ -53,7 +53,7 @@ public class JwtUtil {
         List<GrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + jwtPrincipal.getRole())
         );
-        return new UsernamePasswordAuthenticationToken(jwtPrincipal.getMemberId(), "", authorities);
+        return new UsernamePasswordAuthenticationToken(jwtPrincipal, "", authorities);
     }
 
     public Claims parseAccessToken(String token){

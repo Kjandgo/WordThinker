@@ -1,4 +1,4 @@
-package com.kjandgo.wordthinker.words.command.entity;
+package com.kjandgo.wordthinker.words.common.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
+@Setter
 @ToString
 @Builder
 public class MemberWords {
@@ -18,7 +19,7 @@ public class MemberWords {
     private long id;
     @Column(name = "member_id")
     private long memberId;
-    @Column(name = "word")
+    @Column(name = "word", nullable=false)
     private String word;
     @Column(name = "meaning")
     private String meaning;

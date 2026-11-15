@@ -1,7 +1,7 @@
 import { backendUrl } from '@/services/auth'
 import { useAuthStore } from '@/stores/auth'
 
-// Backend API calls only. Keep n8n and third-party requests on their own clients.
+// Backend API calls only. Keep third-party requests on their own clients.
 export async function apiFetch(path, options = {}) {
   if (typeof path !== 'string' || !path.startsWith('/api/')) {
     throw new TypeError('백엔드 API 경로는 /api/로 시작해야 합니다.')

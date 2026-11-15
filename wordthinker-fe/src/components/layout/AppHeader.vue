@@ -51,8 +51,9 @@ watch(profileImage, () => { imageFailed.value = false })
       <RouterLink :to="{ name: 'self-test' }">셀프 영단어테스트</RouterLink>
       <RouterLink :to="{ name: 'word-game' }">영단어게임</RouterLink>
     </nav>
-    <Transition name="auth-fade" mode="out-in">
-    <span v-if="auth.loading" class="auth-status" role="status">로그인 확인 중…</span>
+    <div class="auth-slot">
+    <Transition name="auth-fade" mode="out-in" appear>
+    <span v-if="auth.loading && !auth.isAuthenticated" class="auth-status" role="status">로그인 확인 중…</span>
     <div
       v-else-if="auth.isAuthenticated"
       ref="profileRoot"
@@ -111,21 +112,26 @@ watch(profileImage, () => { imageFailed.value = false })
       </svg>
     </a>
     </Transition>
+    </div>
   </header>
 </template>
 
 <style scoped>
+.auth-slot{display:flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;flex-shrink:0}
+.auth-status{font-size:12px;color:var(--muted)}
 .auth-fade-enter-active,
 .auth-fade-leave-active {
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
 .auth-fade-enter-from,
 .auth-fade-leave-to {
   opacity: 0;
+  transform: translateY(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .auth-fade-enter-from,.auth-fade-leave-to{transform:none}
   .auth-fade-enter-active,
   .auth-fade-leave-active {
     transition: none;

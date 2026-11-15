@@ -80,9 +80,9 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .add-word-button:hover{border-color:var(--ink);background:var(--ink)}
 .add-word-button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 .conceal-hint{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
-.table-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
-.word-table{width:100%;min-width:960px;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:13px}
-.status-col{width:120px}.word-col{width:18%}.meaning-col{width:22%}.visibility-col{width:140px}.actions-col{width:100px}
+.table-scroll{container-type:inline-size;overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
+.word-table{--status-width:clamp(100px,11cqw,120px);--visibility-width:clamp(112px,13cqw,140px);--actions-width:clamp(76px,9cqw,100px);--content-width:calc(100% - var(--status-width) - var(--visibility-width) - var(--actions-width));width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:13px}
+.status-col{width:var(--status-width)}.word-col{width:calc(var(--content-width)*.3)}.meaning-col{width:calc(var(--content-width)*.36)}.visibility-col{width:var(--visibility-width)}.actions-col{width:var(--actions-width)}
 .bulk-visibility{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
 .bulk-visibility button{min-width:140px;min-height:38px;padding:8px 12px;border:1px solid var(--green);border-radius:4px;background:transparent;color:var(--green);font-size:12px}
 .bulk-visibility button[aria-pressed="true"]{background:var(--green);color:white}
@@ -90,14 +90,14 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .bulk-visibility button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .bulk-visibility small{color:var(--muted);font-size:11px}
 @media(max-width:520px){.bulk-visibility button{min-width:0;padding:8px;font-size:11px}.add-word-button{padding:8px 10px;font-size:11px}}
-.word-table th,.word-table td{padding:18px 16px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.word-table th,.word-table td{padding:18px clamp(4px,calc(2.4cqw - 11px),16px);border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .word-table thead{background:var(--mint);color:var(--green);font-size:12px}
 .word-table thead th{white-space:nowrap}
 .word-table tbody tr:last-child>*{border-bottom:0}
 .word-table .learned{background:#f0f4ee}
-.word-cell{min-width:140px;font:24px 'DM Serif Display',serif;overflow-wrap:anywhere}
-.meaning-cell{min-width:160px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere}
-.example-cell{min-width:200px;max-width:320px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.word-cell{font:clamp(19px,2.2cqw,24px) 'DM Serif Display',serif;overflow-wrap:anywhere}
+.meaning-cell{white-space:pre-wrap;overflow-wrap:anywhere}
+.example-cell{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .concealed{color:var(--muted);font:500 12px/1.8 'Noto Sans KR',sans-serif}
 .learning-toggle{width:88px;height:36px;padding:0;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--green);font-size:11px;white-space:nowrap}
 .learning-toggle[aria-pressed="true"]{background:var(--green);color:white}
@@ -108,7 +108,7 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .row-visibility label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
 .row-visibility input{flex-shrink:0;width:16px;height:16px;margin:0;accent-color:var(--green)}
 .row-actions{display:grid;justify-content:center;gap:8px}
-.row-actions button{min-width:64px;min-height:36px;padding:7px 12px;border:1px solid #b6cbbb;border-radius:6px;background:var(--mint);color:var(--green);font-size:12px;font-weight:600;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.row-actions button{min-width:64px;min-height:36px;padding:7px 12px;border:1px solid #b6cbbb;border-radius:6px;background:var(--mint);color:var(--green);font-size:12px;font-weight:600;white-space:nowrap}
 .row-actions button:hover{border-color:var(--green);background:var(--green);color:white}
 .row-actions button:last-child{border-color:#e7c9c2;background:#fbefec;color:#a54436}
 .row-actions button:last-child:hover{border-color:#a54436;background:#a54436;color:white}

@@ -34,7 +34,7 @@ npm run dev
 
 - 문서 변경: 링크, 경로, 명령과 지침의 일관성을 확인한다.
 - 앱 코드 또는 빌드 설정 변경: `npm run build`를 실행한다.
-- AI 서비스 또는 승인된 n8n 워크플로우 변경: `node scripts/check-ai-workflow.mjs`를 실행한다. 실제 AI 요청은 포함하지 않는다.
+- 단어 저장·API 변경: `node scripts/check-vocabulary.mjs`로 저장소 분리와 API 요청을 모의 검증한다. AI 뜻 조회 기능은 제거되었다.
 - UI 변경: 변경한 사용자 흐름, 관련 오류·빈 상태·로딩 상태, 모바일 화면과 키보드 조작을 확인한다.
 - 라우트·저장·AI 기능별 추가 점검은 `wordthinker-fe/AGENTS.md`를 따른다.
 
