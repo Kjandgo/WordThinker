@@ -1,7 +1,7 @@
 ﻿# 현재 작업 체크포인트
 
 - 갱신일: 2026-11-15
-- 상태: 구현·정적 및 모의 검증 완료, PR 생성 진행, 실서버 검증 대기
+- 상태: 구현·정적 및 모의 검증 완료, develop 대상 PR #8 생성 완료, 실서버 검증 대기
 
 ## 목표와 완료 조건
 - 최신 요청: 로그인·로그아웃 시 헤더·본문·단어 목록 전환 부드럽게 적용.
@@ -14,7 +14,7 @@
 
 ## 제약과 보존할 변경
 - 시작 전 다수의 백엔드 변경·신규 파일·MemberWords 이동, 프론트 WordCollection.vue/README.md, 이 체크포인트 및 기존 아카이브 변경 존재. 모두 보존. 백엔드 수정 없음.
-- 사용자 요청으로 현재 프론트 변경과 사용자 백엔드 변경을 함께 커밋·push하여 develop 대상 PR 생성 진행. 백엔드 소스 원문 보존.
+- 사용자 요청으로 프론트 변경과 사용자 백엔드 변경을 함께 커밋·push하여 develop 대상 PR #8 생성. 백엔드 소스 원문 보존.
 
 ## 진행과 결정
 - main.js는 인증 복원 시작 후 앱을 즉시 mount하고 authReady를 provide. DefaultLayout은 준비 전 확인 화면만 렌더링하여 비회원 저장소 접근 방지 유지. 준비 후 본문 표시.
@@ -64,4 +64,6 @@
 - 이전 인증 연동 및 화면 검증 미완료 사항은 이전 기록 참고.
 
 ## 참고
+- PR: https://github.com/Kjandgo/WordThinker/pull/8
+- 브랜치: feat/member-vocabulary-and-transitions-20261115. 구현 커밋: c0bd366. 사용자 신규 CustomRedisException.java도 포함. merge 미실행.
 - [이전 체크포인트](archive/2026-11-13-before-fluid-table.md)
