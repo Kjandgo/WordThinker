@@ -61,40 +61,52 @@ public class JwtFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (ExpiredJwtException e) {
-            log.info("세션 만료");
+            log.info("access token session expired");
 
             // 프론트로 엑세스 토큰 만료 메세지 전송
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_EXPIRED\"}");
-            response.getWriter().write("{\"message\":\"access token expired.\"}");
+            response.getWriter().write("""
+            {
+                "errorCode": "ACCESS_TOKEN_EXPIRED",
+                "message": "access token expired."
+            }
+            """);
             return;
         } catch (io.jsonwebtoken.security.SecurityException | MalformedJwtException e) {
-            log.info("유효하지 않은 JWT Token(값이 없음)");
 
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_INVALID\"}");
-            response.getWriter().write("{\"message\":\"access token invalid.\"}");
+            response.getWriter().write("""
+            {
+                "errorCode": "ACCESS_TOKEN_INVALID",
+                "message": "access token invalid."
+            }
+            """);
             return;
         } catch (UnsupportedJwtException e) {
-            log.info("지원하지 않는 JWT Token");
 
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"UNSUPPORTED_ACCESS_TOKEN\"}");
-            response.getWriter().write("{\"message\":\"unsupported access token.\"}");
+            response.getWriter().write("""
+            {
+                "errorCode": "UNSUPPORTED_ACCESS_TOKEN",
+                "message": "unsupported access token."
+            }
+            """);
             return;
         } catch (IllegalArgumentException e) {
-            log.info("토큰의 클레임이 없음");
 
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"CLAIM_NOT_EXISTS\"}");
-            response.getWriter().write("{\"message\":\"claim not exists.\"}");
+            response.getWriter().write("""
+            {
+                "errorCode": "CLAIM_NOT_EXISTS",
+                "message": "claim not exists."
+            }
+            """);
             return;
         }
-
         filterChain.doFilter(request, response);
     }
 

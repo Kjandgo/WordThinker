@@ -40,6 +40,7 @@ public class AuthServiceImpl implements AuthService {
     public Map<String, Object> issueAccessToken(String refreshToken,
                                                 HttpServletResponse response) {
         long refreshExpirationTime = env.getRequiredProperty("token.refresh_expiration_time", Long.class);
+        log.info("access token reissue");
         // 토큰에 있는 claims 추출
         Claims refreshClaims = jwtUtil.parseRefreshToken(refreshToken);
 

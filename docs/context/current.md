@@ -67,3 +67,11 @@
 - PR: https://github.com/Kjandgo/WordThinker/pull/8
 - 브랜치: feat/member-vocabulary-and-transitions-20261115. 구현 커밋: c0bd366. 사용자 신규 CustomRedisException.java도 포함. merge 미실행.
 - [이전 체크포인트](archive/2026-11-13-before-fluid-table.md)
+
+## 2026-11-17 최신 배포 재검토
+- 요청: 현재 상태 배포 가능 여부 재확인. 사용자 변경 AuthController/AuthServiceImpl/JwtFilter 보존, 백엔드 수정 없음.
+- 쿠키 Path는 로그인·갱신·삭제 모두 /api/auth로 일치하여 이전 불일치 해결. refresh 회전 조건도 !rotateRefreshToken으로 수정 확인.
+- 현재 디스크의 JwtFilter.java:69-70은 여전히 JSON 두 객체 연속 출력. api.js의 JSON 파싱 실패로 만료 자동 갱신 불가. 다른 JWT 오류 분기도 동일 형태. 사용자가 수정했다고 했으나 현재 파일 기준 미해결로 안내.
+- 추가 발견: AuthServiceImpl.java:93에서 Redis 키 부재 시 redisRefreshToken=null에 equals 호출하여 NPE, 로그아웃 쿠키 삭제까지 도달 못 할 수 있음. null 안전 비교 필요.
+- 실제 실행: 프론트 lint, check-auth/auth-expiry/logout/vocabulary 모두 통과. 임시 경로 wordthinker-deploy-recheck-20261117 프로덕션 빌드 통과. 백엔드 .\gradlew.bat compileJava --no-daemon 성공(UP-TO-DATE). git diff --check 통과.
+- 판단: 공개 운영 배포 보류. 위 인증 오류 보완 필요. 운영 도메인/CORS/HTTPS/Secure 설정은 사용자 계획대로 추후 준비, 실제 OAuth/CRUD/만료/로그아웃 검증은 사용자가 직접 진행 예정. 이번 실행은 실서버·브라우저·DB/Redis 검증을 포함하지 않음.

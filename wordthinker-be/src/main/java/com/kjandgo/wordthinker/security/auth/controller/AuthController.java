@@ -57,7 +57,7 @@ public class AuthController {
                 .from("refreshToken", "")
                 .httpOnly(true)
                 .secure(false)
-                .path("/")
+                .path("/api/auth")
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
