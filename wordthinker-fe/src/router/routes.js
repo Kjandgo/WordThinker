@@ -9,7 +9,7 @@ export const routes = [
         path: '',
         name: 'home',
         component: () => import('@/pages/HomePage.vue'),
-        meta: { title: '홈' },
+        meta: { title: '나만의 영단어장과 플래시카드' },
       },
       {
         path: 'oauth/callback',

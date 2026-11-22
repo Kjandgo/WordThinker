@@ -38,3 +38,7 @@ out/
 
 *.yaml
 *.yml
+
+.env
+.env.*
+!.env.example

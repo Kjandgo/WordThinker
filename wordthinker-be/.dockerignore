@@ -1,0 +1,14 @@
+﻿# Gradle cache and build output
+.gradle
+build
+
+# Local configuration and logs
+.env
+.env.*
+*.log
+
+# Repository and editor metadata
+.git
+.idea
+.vscode
+*.iml
