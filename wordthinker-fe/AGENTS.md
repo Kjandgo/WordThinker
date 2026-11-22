@@ -46,7 +46,6 @@ src/
 public/                   # 그대로 제공하는 정적 파일
 n8n/                      # AI 뜻 조회 워크플로우
 scripts/                  # 검증 스크립트
-docker-compose.yml        # 로컬 n8n 실행 설정
 vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 ```
 

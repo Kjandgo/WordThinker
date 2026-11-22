@@ -4,6 +4,8 @@ Vue 3, Vite, Vue Router 기반의 개인 단어장입니다.
 
 첫 화면은 WordThinker를 소개하는 대문 페이지이며 **영단어장으로 가기** 버튼으로 학습을 시작합니다. 상단 메뉴에서 **영단어**, **셀프 영단어테스트**, **영단어게임**으로 이동하며, 로고를 누르면 홈으로 돌아갑니다. 셀프 영단어테스트와 영단어게임은 현재 개발 중 안내 페이지입니다. 작은 화면에서는 상단 메뉴가 다음 줄에 표시됩니다.
 
+첫 화면에서 단어 기록과 복습 방법을 안내하며 공유 버튼으로 사이트 링크를 공유하거나 복사할 수 있습니다. 검색 및 공유 미리보기를 위한 기본 설명은 `index.html`에 있습니다. 검색 노출을 보장하지 않으며, 서비스 공개 후 검색엔진 등록과 실제 색인 확인이 필요합니다.
+
 단어 목록은 데스크톱에서 테이블, 화면 너비 600px 이하에서는 세로 카드로 표시하며 **영단어 가리기**, **뜻 가리기** 체크박스로 개별 학습할 수 있습니다. 하나라도 가리면 해당 단어의 예문도 숨깁니다. 검색·필터를 바꿔도 같은 단어의 가리기 상태는 유지되며, 새로고침하면 초기화됩니다. 창 너비가 줄면 테이블의 열 너비·좌우 여백·영단어 글자 크기가 점진적으로 줄어 가로 스크롤을 최소화합니다. 긴 단어·뜻·예문은 셀 안에서 줄바꿈합니다.
 
 모바일에서는 상단 메뉴를 3열로 배치하고 단어 추가 버튼을 한 줄 전체 너비로 표시합니다. 검색·입력 필드는 16px 글자를 사용하며, 단어 입력창과 플래시카드 학습창은 화면 높이에 맞춰 내부 스크롤을 지원합니다. 공통 반응형 보완 스타일은 `src/assets/responsive.css`에 있습니다.
@@ -27,18 +29,18 @@ npm run preview
 
 ## Vue 컨테이너 배포
 
-로컬 배포 파일 `DockerFile`은 Node.js 22에서 `npm ci`와 빌드를 실행한 후 Nginx로 정적 파일을 제공합니다. 앱 경로는 `index.html`로 연결하므로 직접 접속과 새로고침을 지원합니다.
+로컬 배포 파일 `Dockerfile`은 Node.js 22에서 `npm ci`와 빌드를 실행한 후 Nginx로 정적 파일을 제공합니다. 앱 경로는 `index.html`로 연결하므로 직접 접속과 새로고침을 지원합니다.
 
 ```sh
-docker build -f DockerFile -t wordthinker-fe .
+docker build -t wordthinker-fe .
 docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 ```
 
-`http://localhost:8080`으로 접속합니다.
+`http://localhost:8080`으로 접속합니다. 백엔드 주소는 빌드 시 `docker build --build-arg VITE_BACKEND_URL=https://api.example.com -t wordthinker-fe .`처럼 지정합니다. 지정하지 않으면 앱 기본값 `http://localhost:8080`을 사용합니다. Vite 환경변수는 빌드 결과에 포함되므로 변경하려면 이미지를 다시 빌드해야 하며 비밀값을 넣으면 안 됩니다.
 
 환경 파일은 빌드에 포함하지 않습니다.
 
-요청에 따라 `DockerFile`, `.dockerignore`, 신규 Docker Compose 파일과 `docker/`는 Git에서 제외합니다. 새 체크아웃에는 이 로컬 파일들이 포함되지 않으므로 별도로 보관해야 합니다. 이미 추적 중인 `docker-compose.yml`에는 ignore 규칙이 적용되지 않습니다.
+`Dockerfile`과 `.dockerignore`는 Git에서 관리할 수 있습니다. 신규 Docker Compose 파일과 `docker/`는 로컬 설정으로 Git에서 제외합니다.
 
 ## 구글 로그인
 

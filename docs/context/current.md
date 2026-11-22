@@ -1,4 +1,4 @@
-﻿# 현재 작업 체크포인트
+# 현재 작업 체크포인트
 
 - 갱신일: 2026-11-15
 - 상태: 구현·정적 및 모의 검증 완료, develop 대상 PR #8 생성 완료, 실서버 검증 대기
@@ -75,3 +75,55 @@
 - 추가 발견: AuthServiceImpl.java:93에서 Redis 키 부재 시 redisRefreshToken=null에 equals 호출하여 NPE, 로그아웃 쿠키 삭제까지 도달 못 할 수 있음. null 안전 비교 필요.
 - 실제 실행: 프론트 lint, check-auth/auth-expiry/logout/vocabulary 모두 통과. 임시 경로 wordthinker-deploy-recheck-20261117 프로덕션 빌드 통과. 백엔드 .\gradlew.bat compileJava --no-daemon 성공(UP-TO-DATE). git diff --check 통과.
 - 판단: 공개 운영 배포 보류. 위 인증 오류 보완 필요. 운영 도메인/CORS/HTTPS/Secure 설정은 사용자 계획대로 추후 준비, 실제 OAuth/CRUD/만료/로그아웃 검증은 사용자가 직접 진행 예정. 이번 실행은 실서버·브라우저·DB/Redis 검증을 포함하지 않음.
+
+## 2026-11-18 Java 보안 점검
+- 요청: 최근 Java 취약점과 프로젝트 영향 확인. 백엔드 수정 없음. 시작 시 미추적 루트 docker-compose.yml 보존.
+- 로컬 java -version: Temurin 17.0.21+9. 운영 런타임 버전 미확인. Adoptium은 17.0.21.1을 최신 보안 릴리스로 안내하므로 업데이트 확인 필요.
+- Gradle runtimeClasspath 오프라인 조회 성공: Spring Boot 4.1.1, Spring Security 7.1.1, Spring Data JPA 4.1.1. 확인한 Spring Security CVE-2026-47841/47877 및 Data JPA CVE-2026-47834의 수정 버전 이상.
+- 전체 의존성 CVE 자동 스캔, 운영 환경 및 실제 악용 가능성 검증은 미실행. 기존 실서버 검증 대기 사항 유지.
+
+## 2026-11-18 백엔드 Dockerfile
+- 요청: 백엔드 Dockerfile 작성. 기존 미추적 `wordthinker-be/DockerFile`은 비어 있었고 루트 `docker-compose.yml`은 보존.
+- Java 17 멀티 스테이지 Gradle bootJar 빌드와 비루트 런타임을 구성하고 백엔드 `.dockerignore`를 추가했다. 빌드 명령은 `docker build -f wordthinker-be/DockerFile wordthinker-be`.
+- `docker build -f wordthinker-be/DockerFile -t wordthinker-be:local wordthinker-be` 이미지 빌드 성공. 컨테이너 실행 검증은 수행하지 않았다. DB·Redis·OAuth 등 런타임 설정 및 연동 검증은 별도로 필요하다.
+- 후속 요청: 빌드 JDK를 Amazon Corretto 17로 변경하고 Gradle 실행에 필요한 findutils를 설치. Docker 이미지 빌드 성공, 런타임은 기존 Temurin JRE 유지.
+- 후속 요청: 실행 단계도 amazoncorretto:17로 변경하고 숫자 UID/GID로 비루트 실행. 해당 이미지는 JDK를 포함하며 Docker 빌드 성공, 컨테이너 연동 미검증.
+- DB CA 확인: 사용자 Dockerfile에 global-bundle.pem 복사 구문이 이미 존재. MariaDB JDBC의 serverSslCert 및 sslMode=verify-full 설정 필요. 실제 DB TLS 연결 미검증. Dockerfile과 인증서 사용자 변경 보존.
+
+## 2026-11-22 프론트 Dockerfile
+- 요청: 프론트 Dockerfile 재작성. 기존 무시 대상 wordthinker-fe/Dockerfile의 제거된 AI 프록시를 삭제하고 Node 22 빌드, Nginx 정적 제공 및 SPA fallback을 구성했다. VITE_BACKEND_URL은 빌드 인자로 지정하며 README에 사용법을 반영했다.
+- npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-docker-build 및 docker build -t wordthinker-fe:local . 성공. 컨테이너 실행 및 실제 백엔드 연동은 검증하지 않았다.
+- 작업 전 변경된 이 체크포인트와 미추적 .github/, 루트 docker-compose.yml, 백엔드 Docker 관련 파일 및 인증서는 보존했다. Dockerfile과 .dockerignore는 기존 Git ignore 대상이다.
+
+## 2026-11-22 배포 가능 여부 확인
+- 프론트/백엔드 Dockerfile과 인증 설정을 읽기 전용으로 검토. 프론트 이미지는 앞선 Docker 빌드 성공이나 실행 미검증; 백엔드는 이전 빌드 이후 현재 파일의 재빌드 및 실행 미검증.
+- 운영 차단 사항: CORS origin이 localhost:5173으로 고정, refresh 쿠키 Secure=false, Redis 키 부재 시 로그아웃 NPE 가능. 운영 URL로 프론트 빌드, TLS, OAuth·DB·Redis 설정 및 실환경 검증 필요. 현재 JwtFilter 만료 응답은 유효한 단일 JSON으로 확인.
+- 백엔드 Dockerfile 및 인증서 미추적, 프론트 Dockerfile ignore 대상. 기존 변경 보존.
+
+## 2026-11-22 Docker 빌드 제외 정리
+- 사용자 요청으로 프론트와 백엔드 .dockerignore를 정리했다. 의존성·빌드 산출물, 로컬 환경 파일·로그, 저장소·편집기 메타데이터만 제외하며 백엔드 CA 인증서와 소스·Gradle wrapper는 유지한다.
+- 각 디렉터리에서 docker build -t wordthinker-fe:local . 및 docker build -t wordthinker-be:local . 성공(빌드 캐시 사용). 컨테이너 실행은 미검증. 프론트 .dockerignore는 Git ignore 대상, 백엔드 .dockerignore는 미추적.
+
+## 2026-11-22 Git 제외 규칙 정리
+- 프론트 .gitignore에서 Dockerfile과 .dockerignore 제외 규칙을 제거하고 README를 갱신했다. 로컬 Compose·환경 파일 제외는 유지한다. 백엔드 Dockerfile과 .dockerignore는 이미 추적 가능한 상태여서 백엔드 .gitignore는 변경하지 않았다.
+- git status 및 git check-ignore로 Docker 파일 추적 가능과 로컬 환경 파일 제외를 확인했다. git diff --check 통과(CRLF 안내 경고만 출력).
+
+## 2026-11-22 프론트 Compose 삭제
+- 사용자 요청으로 추적 중이던 wordthinker-fe/docker-compose.yml만 삭제하고 관련 문서의 해당 파일 언급을 정리했다. 미추적 루트 docker-compose.yml은 보존했다. Git 상태로 삭제를 확인했다.
+
+## 2026-11-22 프론트 환경변수 확인
+- 프론트 소스에서 사용하는 사용자 설정은 공개 백엔드 주소 VITE_BACKEND_URL뿐이며 Vite 내장 BASE_URL도 사용한다. 프론트 디렉터리에 .env.example 외 환경 파일은 확인되지 않았다. VITE_* 값은 빌드 결과에 공개된다.
+- 확인 시 추가로 백엔드 .gitignore 변경 및 루트 wordthinker-env.env 미추적 파일이 존재했으며 내용을 변경하지 않았다.
+
+## 2026-11-22 Bearer 접두사 확인
+- 사용자 요청을 확인한 결과 기존 apiFetch와 로그아웃 요청이 access token을 Authorization: Bearer <token>으로 전송하며 갱신 후 재시도에도 적용한다. refresh 요청은 쿠키를 사용한다. 코드 변경 불필요.
+- node scripts/check-auth-expiry.mjs 및 node scripts/check-logout.mjs 통과. 모의 응답 검증이며 실제 서버 검증은 미실행.
+
+## 2026-11-22 웹 유입 개선
+- 첫 화면에 단어 기록·가리기·플래시카드 사용 안내, 비회원 저장 설명, 공유 및 링크 복사 기능을 추가했다. index.html에 검색 설명과 공유 메타데이터를 추가하고 홈 제목과 README를 갱신했다. 실제 공개 도메인은 확인되지 않아 canonical·사이트맵은 설정하지 않았다.
+- npm run lint, npm run build -- --outDir C:/Users/admin/AppData/Local/Temp/wordthinker-discovery-build, git diff --check 통과. Chrome 연결 도구가 없어 실제 화면과 공유 기능은 미검증. 검색 색인 및 유입 효과는 배포 후 확인 필요. 사용자 백엔드 및 기존 변경 보존.
+
+## 2026-11-22 통합 PR 준비
+- 사용자 요청으로 프론트 변경, 사용자 백엔드 변경 및 Docker·배포 파일을 develop 대상 PR에 포함한다. 루트 wordthinker-env.env는 환경 설정 파일이므로 제외하고 보존한다. 루트 docker-compose.yml은 비어 있다.
+- 사용자 .github/workflows/deploy.yml은 루트에서 gradlew와 Dockerfile을 참조하지만 실제 파일은 wordthinker-be에 있고 .aws/task-definition.json도 확인되지 않아 배포 실행 전 수정이 필요하다. 사용자 파일 내용은 보존한다.
+- 원격 develop과 작업 시작 HEAD 일치 확인. 프론트 lint/빌드, 양쪽 Docker 이미지 빌드 및 인증 모의 검증은 앞선 작업에서 통과. 실제 브라우저·컨테이너 실행·배포 검증 미실행.
