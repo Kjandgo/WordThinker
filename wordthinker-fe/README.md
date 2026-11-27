@@ -2,7 +2,7 @@
 
 Vue 3, Vite, Vue Router 기반의 개인 단어장입니다.
 
-첫 화면은 WordThinker를 소개하는 대문 페이지이며 **영단어장으로 가기** 버튼으로 학습을 시작합니다. 상단 메뉴에서 **영단어**, **셀프 영단어테스트**, **영단어게임**으로 이동하며, 로고를 누르면 홈으로 돌아갑니다. 셀프 영단어테스트와 영단어게임은 현재 개발 중 안내 페이지입니다. 작은 화면에서는 상단 메뉴가 다음 줄에 표시됩니다.
+첫 화면은 WordThinker를 소개하는 대문 페이지이며 **영단어장으로 가기** 버튼으로 학습을 시작합니다. 상단 메뉴에서 **영단어**로 이동하며, 로고를 누르면 홈으로 돌아갑니다. 영단어테스트는 직접 경로로 접속하여 저장한 단어의 뜻을 확인하고 맞힘 여부를 기록할 수 있습니다. 작은 화면에서는 상단 메뉴가 다음 줄에 표시됩니다.
 
 첫 화면에서 단어 기록과 복습 방법을 안내하며 공유 버튼으로 사이트 링크를 공유하거나 복사할 수 있습니다. 검색 및 공유 미리보기를 위한 기본 설명은 `index.html`에 있습니다. 검색 노출을 보장하지 않으며, 서비스 공개 후 검색엔진 등록과 실제 색인 확인이 필요합니다.
 
@@ -36,9 +36,13 @@ docker build -t wordthinker-fe .
 docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 ```
 
-`http://localhost:8080`으로 접속합니다. 백엔드 주소는 빌드 시 `docker build --build-arg VITE_BACKEND_URL=https://api.example.com -t wordthinker-fe .`처럼 지정합니다. 지정하지 않으면 앱 기본값 `http://localhost:8080`을 사용합니다. Vite 환경변수는 빌드 결과에 포함되므로 변경하려면 이미지를 다시 빌드해야 하며 비밀값을 넣으면 안 됩니다.
+Docker 이미지는 기본적으로 `https://wordthinker.longthink.cloud`를 백엔드 요청 주소로 빌드하며, 해당 도메인의 Nginx가 API와 OAuth 요청을 백엔드로 전달합니다. 다른 주소가 필요하면 빌드 시 `docker build --build-arg VITE_BACKEND_URL=https://api.example.com -t wordthinker-fe .`처럼 지정합니다. Vite 환경변수는 빌드 결과에 포함되므로 변경하려면 이미지를 다시 빌드해야 하며 비밀값을 넣으면 안 됩니다. Docker 외의 개발 빌드에서 주소를 지정하지 않으면 `http://localhost:8080`을 사용합니다.
 
 환경 파일은 빌드에 포함하지 않습니다.
+
+Dockerfile의 Nginx 설정은 `wordthinker.longthink.cloud`의 80번 요청을 HTTPS로 전환하고 443번에서 정적 파일을 제공하며 API와 OAuth 요청을 `10.0.6.94:8080`으로 프록시합니다. ECS 포트 매핑과 네트워크에서 해당 포트와 백엔드 연결을 허용해야 합니다. 이 사설 IP가 변경되면 설정을 갱신하고 이미지를 다시 빌드해야 합니다.
+
+설정 적용 전 `/etc/letsencrypt/live/wordthinker.longthink.cloud/`에 인증서와 개인 키가 있어야 합니다. 최초 발급 시에는 443 설정 없이 80번 포트에서 `/.well-known/acme-challenge/`를 `/var/www/certbot`으로 제공하도록 임시 설정한 후, 예를 들어 `certbot certonly --webroot -w /var/www/certbot -d wordthinker.longthink.cloud`로 발급합니다. 이후 전체 설정을 적용하고 `nginx -t`로 확인한 뒤 Nginx를 재시작 또는 reload하세요. 인증서 갱신 후에도 Nginx reload가 필요합니다. 실제 포트나 인증서 경로가 다르면 설정을 수정하세요.
 
 `Dockerfile`과 `.dockerignore`는 Git에서 관리할 수 있습니다. 신규 Docker Compose 파일과 `docker/`는 로컬 설정으로 Git에서 제외합니다.
 
@@ -99,7 +103,7 @@ node scripts/check-auth-expiry.mjs
 | --- | --- |
 | `/` | 대문 페이지 및 영단어장 이동 버튼 |
 | `/vocabulary` | 단어장 (추가, 수정, 검색, 필터, 학습) |
-| `/self-test` | 셀프 영단어테스트 (개발 중) |
+| `/self-test` | 영단어테스트 |
 | `/word-game` | 영단어게임 (개발 중) |
 | `/oauth/callback` | refresh 쿠키로 access token 발급 후 단어장 이동 |
 | 그 외 | 404 및 단어장 복귀 링크 |

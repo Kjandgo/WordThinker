@@ -56,7 +56,7 @@ public class AuthController {
         ResponseCookie cookie = ResponseCookie
                 .from("refreshToken", "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(true)
                 .path("/api/auth")
                 .maxAge(0)
                 .sameSite("Lax")

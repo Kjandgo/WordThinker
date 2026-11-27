@@ -23,8 +23,6 @@ async function shareSite() {
 
 const destinations = [
   { number: '01', name: 'vocabulary', title: '나만의 영단어장', description: '기억하고 싶은 단어와 뜻, 예문을 모으고 차근차근 익혀 보세요.', action: '영단어장 열기', available: true },
-  { number: '02', name: 'self-test', title: '셀프 영단어테스트', description: '얼마나 기억하고 있는지, 나의 실력을 직접 확인하는 시간.', action: '준비 중인 페이지 보기', available: false },
-  { number: '03', name: 'word-game', title: '영단어게임', description: '가볍게 즐기며 단어와 친해지는 새로운 학습 경험.', action: '준비 중인 페이지 보기', available: false },
 ]
 </script>
 
@@ -93,7 +91,7 @@ const destinations = [
 .paths-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--ink); }
 .paths-heading h2 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.8px; }
 .paths-heading p { margin: 0; color: var(--muted); font-size: 12px; }
-.path-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+.path-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
 .path-card { display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-decoration: none; }
 .path-card:hover { border-color: var(--green); background: #f0f4ee; }
 .path-meta { display: flex; justify-content: space-between; align-items: center; color: var(--orange); font: italic 18px 'DM Serif Display', serif; }
