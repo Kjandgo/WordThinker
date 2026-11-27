@@ -21,7 +21,6 @@ public class WordsCommandServiceImpl implements WordsCommandService {
     @Override
     @Transactional
     public void insertWord(Long memberId, WordDTO wordDTO) {
-        log.info("insertWord");
         MemberWordsCommandRepository.save(MemberWords.builder()
                 .memberId(memberId)
                 .word(wordDTO.getWord())
@@ -29,7 +28,6 @@ public class WordsCommandServiceImpl implements WordsCommandService {
                 .example(wordDTO.getExample())
                 .createdAt(LocalDateTime.now())
                 .build());
-        log.info("insertWordFinished");
     }
 
     @Override

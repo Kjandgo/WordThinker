@@ -63,7 +63,7 @@ public class AuthServiceImpl implements AuthService {
         // HttpOnly 헤더
         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", newRefreshToken)
                 .httpOnly(true)
-                .secure(false) // 개발 환경만 false
+                .secure(true) // 개발 환경만 false
                 .sameSite("Lax")
                 .path("/api/auth")  // 쿠키가 이 경로 및 하위 경로로만 정보가 전송되도록 설정
                 .maxAge(Duration.ofMillis(refreshExpirationTime))

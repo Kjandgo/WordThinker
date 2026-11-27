@@ -1,5 +1,18 @@
 # 현재 작업 체크포인트
 
+## 2026-11-27 PR 준비
+- 사용자 요청: 프론트 영단어테스트와 HTTPS 배포 설정, 기존 백엔드 변경을 develop 대상 PR에 포함한다. 로컬 wordthinker-env.env는 제외하고 보존한다.
+- npm run lint, 임시 출력 경로 npm run build, node scripts/check-auth.mjs 통과. Chrome 수동 점검 및 실제 OAuth·HTTPS 배포는 미검증이다.
+
+## 2026-11-27 HTTPS Nginx 설정
+- PR 준비: develop 대상. 프론트 테스트 화면·배포 설정과 사용자 백엔드 CORS·Secure 쿠키 변경을 함께 포함하고 로컬 환경 파일은 제외한다. 프론트 lint·도메인 지정 빌드·인증 모의 검증 통과. ECS 인증서 제공, Nginx 실행과 실제 OAuth는 미검증.
+- OAuth localhost 수정: Docker 빌드 인자 VITE_BACKEND_URL 기본값 및 .env.example을 https://wordthinker.longthink.cloud로 지정했다. Dockerfile의 기존 프록시를 통해 백엔드 10.0.6.94:8080으로 연결한다. npm run lint, 도메인 지정 임시 경로 npm run build, node scripts/check-auth.mjs 통과. 실제 ECS 및 Google OAuth 연동은 미검증이며 이미지 재빌드·재배포가 필요하다.
+- 백엔드 주소 확인 요청: 현재 사용자가 수정한 `wordthinker-fe/Dockerfile`의 Nginx 프록시가 이미 `http://10.0.6.94:8080`을 가리킨다. 별도 nginx.conf는 현재 존재하지 않는다. `.env.example`의 주소에는 스킴이 없으며 브라우저에서 사설 IP로 직접 접근하는 방식과 Nginx 프록시 방식의 차이를 확인해야 한다. 사용자 변경은 보존했다.
+- ECS 배포 재검토: 사용자가 nginx.conf를 정적 파일 제공 및 사설 IP 백엔드 프록시로 수정한 상태를 보존했다. 현재 프론트 Dockerfile은 별도 내장 설정을 사용하므로 이 파일을 이미지에 복사하지 않는다. 실제 ALB/TLS 종료 위치와 백엔드 연결 방식이 확인되지 않아 설정 변경 없이 확인 결과를 전달한다.
+- 요청: `wordthinker.longthink.cloud`의 443 연결을 위한 `wordthinker-fe/nginx.conf` 생성. 호스트 Nginx 전체 설정은 80번에서 HTTPS로 전환하고 443번에서 호스트 127.0.0.1:8080의 프론트 컨테이너로 프록시한다. 인증서는 Let's Encrypt 경로를 사용하며 최초 발급과 백엔드 HTTPS 주소 설정은 README 참고.
+- 기존 백엔드·프론트·환경 파일 및 이 체크포인트의 사용자 변경을 보존. 실제 인증서 발급 및 서버 적용은 별도로 필요하다.
+- `git diff --check` 통과. 로컬 Nginx 실행 파일이 없고 Docker 데몬 접근이 거부되어 `nginx -t` 및 실제 HTTPS 연결은 검증하지 못했다.
+
 - 갱신일: 2026-11-15
 - 상태: 구현·정적 및 모의 검증 완료, develop 대상 PR #8 생성 완료, 실서버 검증 대기
 
@@ -127,3 +140,10 @@
 - 사용자 요청으로 프론트 변경, 사용자 백엔드 변경 및 Docker·배포 파일을 develop 대상 PR에 포함한다. 루트 wordthinker-env.env는 환경 설정 파일이므로 제외하고 보존한다. 루트 docker-compose.yml은 비어 있다.
 - 사용자 .github/workflows/deploy.yml은 루트에서 gradlew와 Dockerfile을 참조하지만 실제 파일은 wordthinker-be에 있고 .aws/task-definition.json도 확인되지 않아 배포 실행 전 수정이 필요하다. 사용자 파일 내용은 보존한다.
 - 원격 develop과 작업 시작 HEAD 일치 확인. 프론트 lint/빌드, 양쪽 Docker 이미지 빌드 및 인증 모의 검증은 앞선 작업에서 통과. 실제 브라우저·컨테이너 실행·배포 검증 미실행.
+
+## 2026-11-26 영단어 테스트
+- 후속 요청으로 홈과 헤더의 영단어테스트 버튼도 제거했다. 테스트 페이지와 직접 경로는 유지한다.
+- 홈과 헤더에서 게임 버튼을 제거하고 테스트 이름을 영단어테스트로 변경했다. 기존 게임 직접 경로는 유지했다.
+- 저장된 회원 또는 비회원 단어를 불러와 뜻 확인 후 직접 맞힘 여부를 표시하고 결과와 재시작을 제공한다. 단어 데이터는 변경하지 않는다.
+- npm run lint 및 임시 출력 경로 npm run build 통과. Chrome 연결 도구가 없어 실제 브라우저 수동 검증은 미실행. 기존 백엔드 변경 및 환경 파일 보존.
+- 기존 회원 API 실서버 및 인증 검증 대기 사항은 위 기록을 참고한다.

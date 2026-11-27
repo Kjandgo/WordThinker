@@ -26,9 +26,8 @@ export const routes = [
       {
         path: 'self-test',
         name: 'self-test',
-        component: () => import('@/pages/ComingSoonPage.vue'),
-        props: { title: '셀프 영단어테스트', description: '외운 단어를 스스로 확인하는 공간을 준비하고 있어요.' },
-        meta: { title: '셀프 영단어테스트' },
+        component: () => import('@/pages/SelfTestPage.vue'),
+        meta: { title: '영단어테스트' },
       },
       {
         path: 'word-game',
