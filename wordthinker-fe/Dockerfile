@@ -1,4 +1,4 @@
-﻿# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -8,14 +8,14 @@ RUN npm ci
 COPY index.html vite.config.js ./
 COPY src ./src
 COPY public ./public
-ARG VITE_BACKEND_URL=https://wordthinker.longthink.cloud
+ARG VITE_BACKEND_URL=https://longthink.cloud
 RUN npm run build
 
 FROM nginx:stable-alpine AS runtime
 COPY <<'EOF' /etc/nginx/conf.d/default.conf
 server {
     listen 80;
-    server_name wordthinker.longthink.cloud;
+    server_name longthink.cloud;
 
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -28,10 +28,10 @@ server {
 
 server {
     listen 443 ssl;
-    server_name wordthinker.longthink.cloud;
+    server_name longthink.cloud;
 
-    ssl_certificate /etc/letsencrypt/live/wordthinker.longthink.cloud/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/wordthinker.longthink.cloud/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/longthink.cloud/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/longthink.cloud/privkey.pem;
 
     ssl_protocols TLSv1.2 TLSv1.3;
 

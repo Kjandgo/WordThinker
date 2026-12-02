@@ -1,5 +1,33 @@
 # 현재 작업 체크포인트
 
+## 2026-12-02 ads.txt
+- 요청한 Google 판매자 정보를 `wordthinker-fe/public/ads.txt`에 추가했다. 빌드 결과의 루트 파일과 내용 확인, 프로덕션 빌드 및 `git diff --check` 통과. 실제 배포 URL은 미확인이다.
+
+## 2026-12-02 AdSense 스크립트
+- 모든 Vue 라우트가 공유하는 `wordthinker-fe/index.html`의 head에 요청한 AdSense 스크립트를 추가했다.
+- 임시 출력 경로 프로덕션 빌드 통과. 실제 배포 및 광고 로드는 확인하지 않았다.
+
+## 2026-12-02 프론트 도메인 변경
+- 프론트 Docker/Nginx 설정, 환경 예시, 검색엔진 안내와 README를 `https://longthink.cloud`로 변경했다. 기존 사용자 변경은 보존했다.
+- 백엔드 CORS는 기존 도메인으로 고정되어 있으며 수정하지 않았다. 필요한 인증·운영 확인은 [도메인 변경 인계](../domain-migration-handoff.md)에 기록했다.
+- 임시 출력 경로 `npm run build`, 사이트맵 XML 파싱 및 `git diff --check` 통과. DNS, 인증서, 배포 및 실제 OAuth/API 연동은 미검증이다.
+
+## 2026-11-29 검색 결과 파비콘
+- 구글 검색에서 지원하는 192×192 PNG 파비콘을 추가하고 홈 HTML에서 연결했다. 기존 SVG와 같은 녹색 W 디자인이다.
+- 사용자 피드백에 따라 PNG의 W를 아래로 조정하여 기존 SVG의 글자 기준선에 맞췄다. 생성 이미지를 확인했다.
+- 임시 출력 경로 프로덕션 빌드와 `git diff --check` 통과. 실제 배포 및 구글 재수집·검색 결과 표시는 미확인이다.
+
+## 2026-11-28 ECS 배포 구성 기록
+- 사용자에게 확인한 ECR 리포지토리·이미지 태그 및 ECS 클러스터별 태스크 정의를 `docs/frontend-harness.md`에 기록했다. 실제 AWS 리소스는 조회하지 않았다.
+
+## 2026-11-28 검색엔진 안내
+- 공개 도메인 기준 robots.txt와 sitemap.xml을 추가해 홈, 단어장, 영단어테스트 경로를 안내한다. OAuth 콜백과 준비 중 페이지는 사이트맵에서 제외했다.
+- 프로덕션 빌드, 빌드 결과의 robots.txt 및 XML 파싱, `git diff --check` 통과. 실제 검색엔진 색인 여부는 배포 후 확인 필요.
+
+## 2026-11-28 파비콘
+- 브라우저 탭 파비콘을 헤더 로고와 비슷한 짙은 녹색의 비대칭 둥근 배경과 흰색 세리프 W로 변경했다. 이전 기본 ICO 파일은 삭제했다.
+- 임시 출력 경로 프로덕션 빌드와 `git diff --check` 통과. Chrome 연결 도구 부재로 실제 탭 표시는 확인하지 않았다.
+
 ## 2026-11-27 PR 준비
 - 사용자 요청: 프론트 영단어테스트와 HTTPS 배포 설정, 기존 백엔드 변경을 develop 대상 PR에 포함한다. 로컬 wordthinker-env.env는 제외하고 보존한다.
 - npm run lint, 임시 출력 경로 npm run build, node scripts/check-auth.mjs 통과. Chrome 수동 점검 및 실제 OAuth·HTTPS 배포는 미검증이다.

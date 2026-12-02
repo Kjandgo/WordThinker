@@ -20,6 +20,13 @@
 | `wordthinker-be/` | 계약 확인을 위한 참조. 수정은 사용자 요청 시 수행 |
 | `wordthinker-fe/n8n/`, Docker 설정 | 연동 참조. 수정은 사용자 요청 시 수행 |
 
+## 현재 배포 구성
+
+- 배포는 Amazon ECS를 사용한다.
+- ECR 리포지토리는 `kjandgo`이며 프론트엔드 이미지 태그는 `front-latest`, 백엔드 이미지 태그는 `back-latest`다.
+- 프론트엔드 클러스터 `wordthinker-front-cluster`에서 태스크 정의 `wordthinker-front-task`를 실행한다.
+- 백엔드 클러스터 `wordthinker-back-cluster`에서 태스크 정의 `wordthinker-back-task`와 `wordthinker-redis-task`를 실행한다.
+
 ## 검증과 완료 기준
 
 명령은 `wordthinker-fe/`에서 실행한다. Node 버전은 `package.json`의 `engines`를 따른다.

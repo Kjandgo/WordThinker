@@ -6,6 +6,10 @@ Vue 3, Vite, Vue Router 기반의 개인 단어장입니다.
 
 첫 화면에서 단어 기록과 복습 방법을 안내하며 공유 버튼으로 사이트 링크를 공유하거나 복사할 수 있습니다. 검색 및 공유 미리보기를 위한 기본 설명은 `index.html`에 있습니다. 검색 노출을 보장하지 않으며, 서비스 공개 후 검색엔진 등록과 실제 색인 확인이 필요합니다.
 
+`public/robots.txt`와 `public/sitemap.xml`은 공개 도메인 `https://longthink.cloud`를 기준으로 검색엔진에 홈, 단어장, 영단어테스트 경로를 안내합니다. 도메인이나 공개 경로가 바뀌면 함께 수정하세요.
+
+검색 결과와 브라우저에 사용할 파비콘은 `public/favicon.png`입니다. 로고를 변경할 때 `public/favicon.svg`와 PNG를 함께 갱신하세요. 검색 결과 반영에는 배포 후 검색엔진의 재수집이 필요합니다.
+
 단어 목록은 데스크톱에서 테이블, 화면 너비 600px 이하에서는 세로 카드로 표시하며 **영단어 가리기**, **뜻 가리기** 체크박스로 개별 학습할 수 있습니다. 하나라도 가리면 해당 단어의 예문도 숨깁니다. 검색·필터를 바꿔도 같은 단어의 가리기 상태는 유지되며, 새로고침하면 초기화됩니다. 창 너비가 줄면 테이블의 열 너비·좌우 여백·영단어 글자 크기가 점진적으로 줄어 가로 스크롤을 최소화합니다. 긴 단어·뜻·예문은 셀 안에서 줄바꿈합니다.
 
 모바일에서는 상단 메뉴를 3열로 배치하고 단어 추가 버튼을 한 줄 전체 너비로 표시합니다. 검색·입력 필드는 16px 글자를 사용하며, 단어 입력창과 플래시카드 학습창은 화면 높이에 맞춰 내부 스크롤을 지원합니다. 공통 반응형 보완 스타일은 `src/assets/responsive.css`에 있습니다.
@@ -36,13 +40,13 @@ docker build -t wordthinker-fe .
 docker run -d --name wordthinker-fe -p 8080:80 wordthinker-fe
 ```
 
-Docker 이미지는 기본적으로 `https://wordthinker.longthink.cloud`를 백엔드 요청 주소로 빌드하며, 해당 도메인의 Nginx가 API와 OAuth 요청을 백엔드로 전달합니다. 다른 주소가 필요하면 빌드 시 `docker build --build-arg VITE_BACKEND_URL=https://api.example.com -t wordthinker-fe .`처럼 지정합니다. Vite 환경변수는 빌드 결과에 포함되므로 변경하려면 이미지를 다시 빌드해야 하며 비밀값을 넣으면 안 됩니다. Docker 외의 개발 빌드에서 주소를 지정하지 않으면 `http://localhost:8080`을 사용합니다.
+Docker 이미지는 기본적으로 `https://longthink.cloud`를 백엔드 요청 주소로 빌드하며, 해당 도메인의 Nginx가 API와 OAuth 요청을 백엔드로 전달합니다. 다른 주소가 필요하면 빌드 시 `docker build --build-arg VITE_BACKEND_URL=https://api.example.com -t wordthinker-fe .`처럼 지정합니다. Vite 환경변수는 빌드 결과에 포함되므로 변경하려면 이미지를 다시 빌드해야 하며 비밀값을 넣으면 안 됩니다. Docker 외의 개발 빌드에서 주소를 지정하지 않으면 `http://localhost:8080`을 사용합니다.
 
 환경 파일은 빌드에 포함하지 않습니다.
 
-Dockerfile의 Nginx 설정은 `wordthinker.longthink.cloud`의 80번 요청을 HTTPS로 전환하고 443번에서 정적 파일을 제공하며 API와 OAuth 요청을 `10.0.6.94:8080`으로 프록시합니다. ECS 포트 매핑과 네트워크에서 해당 포트와 백엔드 연결을 허용해야 합니다. 이 사설 IP가 변경되면 설정을 갱신하고 이미지를 다시 빌드해야 합니다.
+Dockerfile의 Nginx 설정은 `longthink.cloud`의 80번 요청을 HTTPS로 전환하고 443번에서 정적 파일을 제공하며 API와 OAuth 요청을 `10.0.6.94:8080`으로 프록시합니다. ECS 포트 매핑과 네트워크에서 해당 포트와 백엔드 연결을 허용해야 합니다. 이 사설 IP가 변경되면 설정을 갱신하고 이미지를 다시 빌드해야 합니다.
 
-설정 적용 전 `/etc/letsencrypt/live/wordthinker.longthink.cloud/`에 인증서와 개인 키가 있어야 합니다. 최초 발급 시에는 443 설정 없이 80번 포트에서 `/.well-known/acme-challenge/`를 `/var/www/certbot`으로 제공하도록 임시 설정한 후, 예를 들어 `certbot certonly --webroot -w /var/www/certbot -d wordthinker.longthink.cloud`로 발급합니다. 이후 전체 설정을 적용하고 `nginx -t`로 확인한 뒤 Nginx를 재시작 또는 reload하세요. 인증서 갱신 후에도 Nginx reload가 필요합니다. 실제 포트나 인증서 경로가 다르면 설정을 수정하세요.
+설정 적용 전 `/etc/letsencrypt/live/longthink.cloud/`에 인증서와 개인 키가 있어야 합니다. 최초 발급 시에는 443 설정 없이 80번 포트에서 `/.well-known/acme-challenge/`를 `/var/www/certbot`으로 제공하도록 임시 설정한 후, 예를 들어 `certbot certonly --webroot -w /var/www/certbot -d longthink.cloud`로 발급합니다. 이후 전체 설정을 적용하고 `nginx -t`로 확인한 뒤 Nginx를 재시작 또는 reload하세요. 인증서 갱신 후에도 Nginx reload가 필요합니다. 실제 포트나 인증서 경로가 다르면 설정을 수정하세요.
 
 `Dockerfile`과 `.dockerignore`는 Git에서 관리할 수 있습니다. 신규 Docker Compose 파일과 `docker/`는 로컬 설정으로 Git에서 제외합니다.
 
