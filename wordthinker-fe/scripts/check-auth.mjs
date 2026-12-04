@@ -17,6 +17,12 @@ try {
   assert.equal((await requestAccessToken(signal)).accessToken, 'mock-token')
   globalThis.fetch = async () => ({ ok: false, status: 401 })
   await assert.rejects(requestAccessToken(signal), /로그인/)
+  for (const code of ['INVALID_REFRESH_TOKEN', 'REFRESH_TOKEN_NOT_EXISTS']) {
+    globalThis.fetch = async () => Response.json({ errorCode: code }, { status: 401 })
+    await assert.rejects(requestAccessToken(signal), { code })
+  }
+  globalThis.fetch = async () => Response.json({ errorCode: 'INVALID_REFRESH_TOKEN' }, { status: 500 })
+  await assert.rejects(requestAccessToken(signal), error => !error.code)
   globalThis.fetch = async () => ({ ok: true, json: async () => ({}) })
   await assert.rejects(requestAccessToken(signal), /응답/)
   globalThis.fetch = async () => { throw new DOMException('Cancelled', 'AbortError') }

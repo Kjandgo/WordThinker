@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const error = ref('')
   const loggingOut = ref(false)
   const logoutError = ref('')
+  const refreshFailure = ref(null)
   const isAuthenticated = computed(() => Boolean(accessToken.value))
   let pending = null
   let controller = null
@@ -18,8 +19,10 @@ export const useAuthStore = defineStore('auth', () => {
     if (pending) return pending
     controller = new AbortController()
     const currentController = controller
+    const wasAuthenticated = isAuthenticated.value
     loading.value = true
     error.value = ''
+    refreshFailure.value = null
     const timeout = setTimeout(() => currentController.abort(), 15000)
     pending = (async () => {
       try {
@@ -35,6 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
           : cause instanceof TypeError
             ? '서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도해 주세요.'
             : cause.message
+        if (cause.code) refreshFailure.value = { code: cause.code, wasAuthenticated }
         return false
       } finally {
         clearTimeout(timeout)
@@ -77,5 +81,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { accessToken, memberInfo, loading, error, isAuthenticated, refresh, cancelRefresh, loggingOut, logoutError, logout }
+  return { accessToken, memberInfo, loading, error, isAuthenticated, refresh, cancelRefresh, loggingOut, logoutError, logout, refreshFailure }
 })

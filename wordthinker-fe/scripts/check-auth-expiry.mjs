@@ -72,6 +72,15 @@ try {
     assert.match(rejected.error, /다시 로그인/)
     console.log(`PASS: refresh ${status} clears session and reports sign-in required without retry loop.`)
   }
+  for (const [code, loggedIn] of [['INVALID_REFRESH_TOKEN', false], ['REFRESH_TOKEN_NOT_EXISTS', true]]) {
+    const session = expiredSession()
+    if (!loggedIn) session.accessToken = ''
+    globalThis.fetch = async () => Response.json({ errorCode: code }, { status: 401 })
+    assert.equal(await session.refresh(), false)
+    assert.deepEqual(session.refreshFailure, { code, wasAuthenticated: loggedIn })
+    assert.equal(session.isAuthenticated, false)
+  }
+  console.log('PASS: refresh rejection records the server code and previous session state.')
   const expired = (code = 'ACCESS_TOKEN_EXPIRED') => Response.json({ errorCode: code }, { status: 401 })
   for (const code of ['ACCESS_TOKEN_EXPIRED']) {
     const session = expiredSession()

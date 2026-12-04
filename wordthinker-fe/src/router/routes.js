@@ -18,6 +18,12 @@ export const routes = [
         meta: { title: '로그인 확인' },
       },
       {
+        path: 'auth/refresh-failed',
+        name: 'refresh-failed',
+        component: () => import('@/pages/RefreshFailedPage.vue'),
+        meta: { title: '로그인 확인 실패' },
+      },
+      {
         path: 'vocabulary',
         name: 'vocabulary',
         component: () => import('@/pages/VocabularyPage.vue'),

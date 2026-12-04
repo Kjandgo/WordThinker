@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue'
 
-const props = defineProps({ words: Array, total: Number, search: String, filter: String })
-defineEmits(['update:search', 'update:filter', 'add', 'edit', 'remove', 'toggle'])
+const props = defineProps({ words: Array, total: Number, search: String, filter: String, page: Number, pageSize: Number, sort: String, direction: String, totalPages: Number, resultCount: Number, member: Boolean, loading: Boolean })
+defineEmits(['update:search', 'update:filter', 'update:page', 'update:pageSize', 'update:sort', 'update:direction', 'add', 'edit', 'remove', 'toggle'])
 const hiddenWords = ref([])
 const hiddenMeanings = ref([])
 const allWordsHidden = computed(() => props.words.length > 0 && props.words.every(word => hiddenWords.value.includes(word.id)))
@@ -21,21 +21,28 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 
 <template>
   <section class="collection">
-    <header><div><i>01</i><h2>나의 단어장</h2></div><small>{{ words.length }}개의 단어</small></header>
+    <header><div><i>01</i><h2>나의 단어장</h2></div><small>{{ resultCount }}개의 단어</small></header>
     <div class="toolbar">
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>
+    </div>
+    <p v-if="member" class="conceal-hint">학습 상태 필터와 플래시카드는 현재 페이지에 적용됩니다.</p>
+    <div class="list-options" role="group" aria-label="목록 표시 설정">
+      <label>페이지당 <select :value="pageSize" @change="$emit('update:pageSize', Number($event.target.value))"><option v-for="size in [20, 30, 50, 70, 100]" :key="size" :value="size">{{ size }}개</option></select></label>
+      <label>정렬 기준 <select :value="sort" @change="$emit('update:sort', $event.target.value)"><option value="id">등록순</option><option value="word">영어 사전순</option><option value="meaning">한글 사전순</option></select></label>
+      <label>정렬 방향 <select :value="direction" @change="$emit('update:direction', $event.target.value)"><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
     </div>
     <div class="table-toolbar">
       <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
       <button :disabled="!words.length" :aria-pressed="allWordsHidden" @click="toggleAll('words')">{{ allWordsHidden ? '영단어 전체 보기' : '영단어 전체 가리기' }}</button>
       <button :disabled="!words.length" :aria-pressed="allMeaningsHidden" @click="toggleAll('meanings')">{{ allMeaningsHidden ? '뜻 전체 보기' : '뜻 전체 가리기' }}</button>
-      <small>현재 검색·필터 결과에 적용됩니다.</small>
+      <small>현재 페이지에 적용됩니다.</small>
       </div>
       <button class="add-word-button" type="button" @click="$emit('add')">＋ 새 단어 추가</button>
     </div>
     <p id="conceal-hint" class="conceal-hint">각 행에서 영단어와 뜻을 따로 가릴 수 있습니다. 둘 중 하나를 가리면 해당 예문도 숨겨집니다.</p>
-    <div v-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
+    <p v-if="loading" role="status">단어를 불러오는 중…</p>
+    <div v-else-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
       <table class="word-table" aria-describedby="conceal-hint">
         <caption class="sr-only">나의 단어장: 학습 상태, 영단어, 뜻, 예문 및 가리기 설정</caption>
         <colgroup><col class="status-col"><col class="word-col"><col class="meaning-col"><col class="example-col"><col class="visibility-col"><col class="actions-col"></colgroup>
@@ -66,15 +73,26 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
         </tbody>
       </table>
     </div>
-    <div v-else class="empty">
-      <div>Aa</div><h3>{{ total ? '검색 결과가 없어요' : '첫 단어를 기록해보세요' }}</h3>
-      <p>{{ total ? '다른 검색어나 필터를 사용해보세요.' : '내가 직접 만든 단어장이 가장 오래 기억에 남아요.' }}</p>
-      <button v-if="!total" @click="$emit('add')">단어 추가하기 →</button>
+    <nav v-if="resultCount" class="pagination" aria-label="단어 목록 페이지">
+      <button type="button" :disabled="page <= 1" @click="$emit('update:page', page - 1)">이전</button>
+      <span aria-live="polite">{{ page }} / {{ totalPages }} 페이지</span>
+      <button type="button" :disabled="page >= totalPages" @click="$emit('update:page', page + 1)">다음</button>
+    </nav>
+    <div v-if="!loading && !words.length" class="empty">
+      <div>Aa</div><h3>{{ total || search || filter !== 'all' ? '검색 결과가 없어요' : '첫 단어를 기록해보세요' }}</h3>
+      <p>{{ total || search || filter !== 'all' ? '다른 검색어나 필터를 사용해보세요.' : '내가 직접 만든 단어장이 가장 오래 기억에 남아요.' }}</p>
+      <button v-if="!total && !search && filter === 'all'" @click="$emit('add')">단어 추가하기 →</button>
     </div>
   </section>
 </template>
 
 <style scoped>
+.list-options{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px;color:var(--muted);font-size:12px}
+.list-options label{display:flex;align-items:center;gap:6px}
+.list-options select,.pagination button{min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--green)}
+.pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;color:var(--muted);font-size:13px}
+.pagination button:disabled{opacity:.5;cursor:not-allowed}
+.list-options select:focus-visible,.pagination button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .table-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
 .add-word-button{flex-shrink:0;min-height:38px;padding:8px 18px;border:1px solid var(--green);border-radius:6px;background:var(--green);color:white;font-size:12px;font-weight:600;white-space:nowrap}
 .add-word-button:hover{border-color:var(--ink);background:var(--ink)}
