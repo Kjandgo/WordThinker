@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useVocabulary } from '@/composables/useVocabulary'
-const vocabulary = useVocabulary()
+const vocabulary = useVocabulary({ allPages: true })
 const questions = ref([])
 const index = ref(0)
 const revealed = ref(false)

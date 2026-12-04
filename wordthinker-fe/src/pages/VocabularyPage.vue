@@ -55,23 +55,30 @@ async function confirmDelete() {
   <div class="vocabulary-heading">
     <h1>영단어장</h1>
     <div class="vocabulary-actions">
-      <button class="secondary" :disabled="!vocabulary.visibleWords.value.length" @click="studyOpen = true">플래시카드 학습 →</button>
+      <button class="secondary" :disabled="vocabulary.loading.value || !vocabulary.visibleWords.value.length" @click="studyOpen = true">플래시카드 학습 →</button>
     </div>
   </div>
-  <Transition name="vocabulary-fade" mode="out-in" appear>
-  <div v-if="vocabulary.loading.value" key="loading" class="vocabulary-loading" role="status">단어를 불러오는 중…</div>
-  <div v-else key="loaded">
+  <div>
   <p v-if="vocabulary.error.value" role="alert">{{ vocabulary.error.value }}</p>
   <button v-if="vocabulary.error.value" class="reload-button" type="button" :disabled="vocabulary.loading.value || vocabulary.saving.value" @click="vocabulary.reload">목록 다시 불러오기</button>
   <VocabularyStats
     :total="vocabulary.words.value.length"
     :learned="vocabulary.learnedCount.value"
     :progress="vocabulary.progress.value"
+    :member="vocabulary.member.value"
   />
   <WordCollection
     v-model:search="vocabulary.search.value"
     v-model:filter="vocabulary.filter.value"
-    :words="vocabulary.visibleWords.value"
+    :words="vocabulary.pageWords.value"
+    :result-count="vocabulary.member.value ? vocabulary.resultCount.value : vocabulary.visibleWords.value.length"
+    :member="vocabulary.member.value"
+    :loading="vocabulary.loading.value"
+    v-model:page="vocabulary.page.value"
+    v-model:page-size="vocabulary.pageSize.value"
+    v-model:sort="vocabulary.sort.value"
+    v-model:direction="vocabulary.direction.value"
+    :total-pages="vocabulary.totalPages.value"
     :total="vocabulary.words.value.length"
     @add="openForm()"
     @edit="openForm"
@@ -79,7 +86,6 @@ async function confirmDelete() {
     @toggle="vocabulary.toggleLearned"
   />
   </div>
-  </Transition>
   <Transition name="word-form" mode="out-in" @before-leave="element => { element.inert = true }">
   <WordFormModal
     v-if="formOpen"
