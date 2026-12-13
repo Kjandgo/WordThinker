@@ -2,6 +2,7 @@ package com.kjandgo.wordthinker.words.query.controller;
 
 import com.kjandgo.wordthinker.security.dto.JwtPrincipal;
 import com.kjandgo.wordthinker.words.common.dto.WordDTO;
+import com.kjandgo.wordthinker.words.common.entity.MemberWords;
 import com.kjandgo.wordthinker.words.query.service.WordsQueryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,17 @@ public class WordsQueryController {
                                                 ) Pageable pageable,
                                                 @RequestParam(required = false) String keyword) {
         try {
-            return ResponseEntity.ok().body(wordsQueryService.getWords(principal.getMemberId(), pageable,keyword));
+            return ResponseEntity.ok().body(wordsQueryService.getWords(principal.getMemberId(), pageable, keyword));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(null);
+        }
+    }
+
+    @GetMapping("/wordtest")
+    public ResponseEntity<List<WordDTO>> wordTest(@AuthenticationPrincipal JwtPrincipal principal,
+                                                      @RequestParam int testRange){
+        try {
+            return ResponseEntity.ok().body(wordsQueryService.getTestWords(principal.getMemberId(), testRange));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(null);
         }

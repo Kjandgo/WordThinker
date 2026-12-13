@@ -13,6 +13,7 @@ const studyOpen = ref(false)
 const editingWord = ref(null)
 const deletingWord = ref(null)
 const deleteError = ref('')
+const formError = ref('')
 
 watch(vocabulary.session, () => {
   formOpen.value = false
@@ -20,15 +21,22 @@ watch(vocabulary.session, () => {
   editingWord.value = null
   deletingWord.value = null
   deleteError.value = ''
+  formError.value = ''
 }, { flush: 'sync' })
 
 async function saveWord(value) {
+  formError.value = ''
   if (await vocabulary.saveWord(value, editingWord.value?.id)) formOpen.value = false
+  else if (formOpen.value) {
+    formError.value = vocabulary.error.value
+    vocabulary.error.value = ''
+  }
 }
 
 function openForm(word = null) {
   if (vocabulary.loading.value || vocabulary.saving.value) return
   editingWord.value = word
+  formError.value = ''
   formOpen.value = true
 }
 
@@ -92,6 +100,7 @@ async function confirmDelete() {
     :key="editingWord?.id ?? 'new-word'"
     :word="editingWord"
     :saving="vocabulary.saving.value"
+    :server-error="formError"
     :words="vocabulary.words.value"
     @close="formOpen = false"
     @save="saveWord"

@@ -48,6 +48,7 @@ watch(profileImage, () => { imageFailed.value = false })
     <RouterLink class="brand" :to="{ name: 'home' }"><span>W</span> WordThinker</RouterLink>
     <nav class="main-nav" aria-label="주 메뉴">
       <RouterLink :to="{ name: 'vocabulary' }">영단어</RouterLink>
+      <RouterLink :to="{ name: 'self-test' }">영단어테스트</RouterLink>
     </nav>
     <div class="auth-slot">
     <Transition name="auth-fade" mode="out-in" appear>
@@ -336,7 +337,7 @@ watch(profileImage, () => { imageFailed.value = false })
 }
 
 @media (max-width: 600px) {
-  .main-nav { display: grid; grid-template-columns: 1fr; }
+  .main-nav { display: grid; grid-template-columns: repeat(2, 1fr); }
   .main-nav a { justify-content: center; padding: 8px 2px; font-size: 11px; white-space: normal; text-align: center; }
   .brand { font-size: 20px; gap: 6px; }
   .profile-dropdown { width: min(240px, calc(100vw - 48px)); }

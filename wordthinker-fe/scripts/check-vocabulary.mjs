@@ -145,21 +145,32 @@ globalThis.__wordsApi = async path => {
   assert.equal(params.get('page'), '2')
   assert.equal(params.get('sort'), 'meaning,asc')
   assert.equal(params.get('keyword'), '단어')
-  return { ok: true, json: async () => ({ content: [{ id: 123, word: 'server', meaning: '서버', example: '' }], totalPages: 3, totalElements: 61 }) }
+  return { ok: true, json: async () => ({ content: [{ id: 123, word: 'server', meaning: '서버', example: '' }], page: { size: 30, number: 2, totalPages: 3, totalElements: 61 } }) }
 }
-assert.deepEqual((await requestWords('select', { page: 2, size: 30, sort: 'meaning', direction: 'asc', keyword: ' 단어 ' })).content.map(word => word.id), [123])
+const selected = await requestWords('select', { page: 2, size: 30, sort: 'meaning', direction: 'asc', keyword: ' 단어 ' })
+assert.deepEqual(selected.content.map(word => word.id), [123])
+assert.equal(selected.totalPages, 3)
+assert.equal(selected.totalElements, 61)
 globalThis.__wordsApi = async path => {
   const params = new URL(path, 'https://example.test').searchParams
   assert.equal(params.has('keyword'), false)
   assert.equal(params.get('size'), '20')
-  return { ok: true, json: async () => ({ content: [], totalPages: 0, totalElements: 0 }) }
+  return { ok: true, json: async () => ({ content: [], page: { size: 20, number: 0, totalPages: 0, totalElements: 0 } }) }
 }
 await requestWords('select', { keyword: '  ' })
+globalThis.__wordsApi = async () => ({ ok: true, json: async () => ({ content: [], page: { totalPages: '1', totalElements: 0 } }) })
+await assert.rejects(requestWords('select'), /단어 목록 형식/)
 globalThis.__wordsApi = async (path, options) => {
   assert.equal(path, '/api/words/delete')
   assert.equal(JSON.parse(options.body).id, 123)
   return { ok: true }
 }
 await requestWords('delete', { id: 123, word: 'server', meaning: '서버', example: '', learned: true })
+for (const action of ['insert', 'update']) {
+  globalThis.__wordsApi = async () => ({ ok: false, status: 400, text: async () => 'duplicated word' })
+  await assert.rejects(requestWords(action, { word: 'duplicate', meaning: '중복' }), /이미 저장된 단어입니다/)
+  globalThis.__wordsApi = async () => ({ ok: false, status: 400, text: async () => 'other error' })
+  await assert.rejects(requestWords(action, { word: 'sample', meaning: '예시' }), /단어 요청에 실패했습니다/)
+}
 delete globalThis.__wordsApi
 console.log('PASS: guest persistence, member storage isolation, server IDs after insert, single DTO update payload, CRUD failures, logout restoration, stale response isolation')

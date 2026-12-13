@@ -3,6 +3,7 @@ package com.kjandgo.wordthinker.words.command.controller;
 import com.kjandgo.wordthinker.security.dto.JwtPrincipal;
 import com.kjandgo.wordthinker.words.common.dto.WordDTO;
 import com.kjandgo.wordthinker.words.command.service.WordsCommandService;
+import com.kjandgo.wordthinker.words.common.exception.DuplicateWordException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,9 @@ public class WordsCommandController {
                                          @AuthenticationPrincipal JwtPrincipal principal) {
 
         try {
-            wordsCommandService.insertWord(principal.getMemberId(),wordDTO);
+            wordsCommandService.insertWord(principal.getMemberId(), wordDTO);
+        } catch (DuplicateWordException e) {
+            return ResponseEntity.badRequest().body("duplicated word");
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("save failure");
         }
@@ -33,6 +36,8 @@ public class WordsCommandController {
                                          @AuthenticationPrincipal JwtPrincipal principal) {
         try {
             wordsCommandService.updateWord(principal.getMemberId(), wordDTO);
+        } catch (DuplicateWordException e) {
+            return ResponseEntity.badRequest().body("duplicated word");
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("update failure");
         }
@@ -43,7 +48,7 @@ public class WordsCommandController {
     public ResponseEntity<?> deleteWords(@RequestBody WordDTO wordDTO,
                                          @AuthenticationPrincipal JwtPrincipal principal) {
         try {
-            wordsCommandService.deleteWord(principal.getMemberId(),wordDTO);
+            wordsCommandService.deleteWord(principal.getMemberId(), wordDTO);
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("delete failure");
         }
