@@ -11,16 +11,16 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface MemberWordsQueryRepository extends JpaRepository<MemberWords,Long> {
+public interface MemberWordsQueryRepository extends JpaRepository<MemberWords, Long> {
 
     @Query("""
-    SELECT m FROM MemberWords m
-    WHERE m.memberId = :member_id
-    AND (
-        m.word LIKE CONCAT('%', :keyword, '%')
-        OR m.meaning LIKE CONCAT('%', :keyword, '%')
-    )
-    """)
+            SELECT m FROM MemberWords m
+            WHERE m.memberId = :member_id
+            AND (
+                m.word LIKE CONCAT('%', :keyword, '%')
+                OR m.meaning LIKE CONCAT('%', :keyword, '%')
+            )
+            """)
     Page<MemberWords> searchWords(
             @Param("memberId") Long memberId,
             @Param("keyword") String keyword,
@@ -28,4 +28,16 @@ public interface MemberWordsQueryRepository extends JpaRepository<MemberWords,Lo
     );
 
     Page<MemberWords> findByMemberId(long memberId, Pageable pageable);
+
+    @Query(value = """
+        SELECT w.*
+        FROM member_words w
+        WHERE w.member_id = :memberId
+        ORDER BY RAND()
+        LIMIT :testRange
+        """, nativeQuery = true)
+    List<MemberWords> findByMemberIdForTest(
+            @Param("memberId") long memberId,
+            @Param("testRange") int testRange
+    );
 }

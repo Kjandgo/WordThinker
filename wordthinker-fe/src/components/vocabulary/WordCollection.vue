@@ -7,6 +7,8 @@ const hiddenWords = ref([])
 const hiddenMeanings = ref([])
 const allWordsHidden = computed(() => props.words.length > 0 && props.words.every(word => hiddenWords.value.includes(word.id)))
 const allMeaningsHidden = computed(() => props.words.length > 0 && props.words.every(word => hiddenMeanings.value.includes(word.id)))
+const firstPageInGroup = computed(() => Math.floor((props.page - 1) / 5) * 5 + 1)
+const pageNumbers = computed(() => Array.from({ length: Math.min(5, props.totalPages - firstPageInGroup.value + 1) }, (_, index) => firstPageInGroup.value + index))
 
 function toggleAll(target) {
   const hidden = target === 'words' ? hiddenWords : hiddenMeanings
@@ -26,24 +28,23 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>
     </div>
-    <p v-if="member" class="conceal-hint">학습 상태 필터와 플래시카드는 현재 페이지에 적용됩니다.</p>
-    <div class="list-options" role="group" aria-label="목록 표시 설정">
-      <label>페이지당 <select :value="pageSize" @change="$emit('update:pageSize', Number($event.target.value))"><option v-for="size in [20, 30, 50, 70, 100]" :key="size" :value="size">{{ size }}개</option></select></label>
-      <label>정렬 기준 <select :value="sort" @change="$emit('update:sort', $event.target.value)"><option value="id">등록순</option><option value="word">영어 사전순</option><option value="meaning">한글 사전순</option></select></label>
-      <label>정렬 방향 <select :value="direction" @change="$emit('update:direction', $event.target.value)"><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
-    </div>
     <div class="table-toolbar">
-      <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
-      <button :disabled="!words.length" :aria-pressed="allWordsHidden" @click="toggleAll('words')">{{ allWordsHidden ? '영단어 전체 보기' : '영단어 전체 가리기' }}</button>
-      <button :disabled="!words.length" :aria-pressed="allMeaningsHidden" @click="toggleAll('meanings')">{{ allMeaningsHidden ? '뜻 전체 보기' : '뜻 전체 가리기' }}</button>
-      <small>현재 페이지에 적용됩니다.</small>
+      <div class="list-options" role="group" aria-label="목록 표시 설정">
+        <label>페이지당 <select :value="pageSize" @change="$emit('update:pageSize', Number($event.target.value))"><option v-for="size in [20, 30, 50, 70, 100]" :key="size" :value="size">{{ size }}개</option></select></label>
+        <label>정렬 기준 <select :value="sort" @change="$emit('update:sort', $event.target.value)"><option value="id">등록순</option><option value="word">영어 사전순</option><option value="meaning">한글 사전순</option></select></label>
+        <label>정렬 방향 <select :value="direction" @change="$emit('update:direction', $event.target.value)"><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
       </div>
-      <button class="add-word-button" type="button" @click="$emit('add')">＋ 새 단어 추가</button>
+      <div class="table-actions">
+        <div class="bulk-visibility" role="group" aria-label="현재 목록 전체 가리기">
+          <button :disabled="!words.length" :aria-pressed="allWordsHidden" @click="toggleAll('words')">{{ allWordsHidden ? '영단어 전체 보기' : '영단어 전체 가리기' }}</button>
+          <button :disabled="!words.length" :aria-pressed="allMeaningsHidden" @click="toggleAll('meanings')">{{ allMeaningsHidden ? '뜻 전체 보기' : '뜻 전체 가리기' }}</button>
+        </div>
+        <button class="add-word-button" type="button" @click="$emit('add')">＋ 새 단어 추가</button>
+      </div>
     </div>
-    <p id="conceal-hint" class="conceal-hint">각 행에서 영단어와 뜻을 따로 가릴 수 있습니다. 둘 중 하나를 가리면 해당 예문도 숨겨집니다.</p>
     <p v-if="loading" role="status">단어를 불러오는 중…</p>
     <div v-else-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
-      <table class="word-table" aria-describedby="conceal-hint">
+      <table class="word-table">
         <caption class="sr-only">나의 단어장: 학습 상태, 영단어, 뜻, 예문 및 가리기 설정</caption>
         <colgroup><col class="status-col"><col class="word-col"><col class="meaning-col"><col class="example-col"><col class="visibility-col"><col class="actions-col"></colgroup>
         <thead>
@@ -74,9 +75,11 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
       </table>
     </div>
     <nav v-if="resultCount" class="pagination" aria-label="단어 목록 페이지">
-      <button type="button" :disabled="page <= 1" @click="$emit('update:page', page - 1)">이전</button>
-      <span aria-live="polite">{{ page }} / {{ totalPages }} 페이지</span>
-      <button type="button" :disabled="page >= totalPages" @click="$emit('update:page', page + 1)">다음</button>
+      <button type="button" :disabled="page <= 1" aria-label="첫 페이지" @click="$emit('update:page', 1)">«</button>
+      <button type="button" :disabled="firstPageInGroup <= 1" aria-label="이전 페이지 묶음" @click="$emit('update:page', firstPageInGroup - 1)">‹</button>
+      <button v-for="number in pageNumbers" :key="number" type="button" :class="{ active: page === number }" :aria-label="`${number}페이지`" :aria-current="page === number ? 'page' : undefined" @click="$emit('update:page', number)">{{ number }}</button>
+      <button type="button" :disabled="firstPageInGroup + 5 > totalPages" aria-label="다음 페이지 묶음" @click="$emit('update:page', firstPageInGroup + 5)">›</button>
+      <button type="button" :disabled="page >= totalPages" aria-label="마지막 페이지" @click="$emit('update:page', totalPages)">»</button>
     </nav>
     <div v-if="!loading && !words.length" class="empty">
       <div>Aa</div><h3>{{ total || search || filter !== 'all' ? '검색 결과가 없어요' : '첫 단어를 기록해보세요' }}</h3>
@@ -87,17 +90,19 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 </template>
 
 <style scoped>
-.list-options{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 16px;color:var(--muted);font-size:12px}
+.list-options{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}
 .list-options label{display:flex;align-items:center;gap:6px}
 .list-options select,.pagination button{min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--green)}
-.pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;color:var(--muted);font-size:13px}
+.pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin-top:20px;color:var(--muted);font-size:13px}
+.pagination button{min-width:40px}
+.pagination button.active{background:var(--green);border-color:var(--green);color:white}
 .pagination button:disabled{opacity:.5;cursor:not-allowed}
 .list-options select:focus-visible,.pagination button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.table-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.table-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.table-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-left:auto}
 .add-word-button{flex-shrink:0;min-height:38px;padding:8px 18px;border:1px solid var(--green);border-radius:6px;background:var(--green);color:white;font-size:12px;font-weight:600;white-space:nowrap}
 .add-word-button:hover{border-color:var(--ink);background:var(--ink)}
 .add-word-button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-.conceal-hint{margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}
 .table-scroll{container-type:inline-size;overflow-x:auto;border:1px solid var(--line);background:var(--paper)}
 .word-table{--status-width:clamp(100px,11cqw,120px);--visibility-width:clamp(112px,13cqw,140px);--actions-width:clamp(76px,9cqw,100px);--content-width:calc(100% - var(--status-width) - var(--visibility-width) - var(--actions-width));width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:13px}
 .status-col{width:var(--status-width)}.word-col{width:calc(var(--content-width)*.3)}.meaning-col{width:calc(var(--content-width)*.36)}.visibility-col{width:var(--visibility-width)}.actions-col{width:var(--actions-width)}
@@ -106,7 +111,6 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .bulk-visibility button[aria-pressed="true"]{background:var(--green);color:white}
 .bulk-visibility button:disabled{opacity:.5;cursor:not-allowed}
 .bulk-visibility button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.bulk-visibility small{color:var(--muted);font-size:11px}
 @media(max-width:520px){.bulk-visibility button{min-width:0;padding:8px;font-size:11px}.add-word-button{padding:8px 10px;font-size:11px}}
 .word-table th,.word-table td{padding:18px clamp(4px,calc(2.4cqw - 11px),16px);border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 .word-table thead{background:var(--mint);color:var(--green);font-size:12px}
@@ -135,11 +139,10 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 @media (max-width: 600px) {
-  .table-toolbar { flex-direction: column; }
-  .bulk-visibility { width: 100%; }
+  .table-actions { width: 100%; }
+  .bulk-visibility { flex: 1; }
   .bulk-visibility button { flex: 1; min-height: 44px; }
-  .bulk-visibility small { width: 100%; }
-  .add-word-button { width: 100%; min-height: 44px; }
+  .add-word-button { min-height: 44px; }
   .table-scroll { border: 0; background: transparent; }
   .word-table { display: block; min-width: 0; }
   .word-table colgroup { display: none; }
