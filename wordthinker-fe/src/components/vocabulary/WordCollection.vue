@@ -42,8 +42,8 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
         <button class="add-word-button" type="button" @click="$emit('add')">＋ 새 단어 추가</button>
       </div>
     </div>
-    <p v-if="loading" role="status">단어를 불러오는 중…</p>
-    <div v-else-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" tabindex="0">
+    <p v-if="loading" class="loading-status" role="status"><span class="loading-spinner" aria-hidden="true"></span>단어를 불러오는 중…</p>
+    <div v-if="words.length" class="table-scroll" role="region" aria-label="단어장 테이블" :aria-busy="loading" :inert="loading" tabindex="0">
       <table class="word-table">
         <caption class="sr-only">나의 단어장: 학습 상태, 영단어, 뜻, 예문 및 가리기 설정</caption>
         <colgroup><col class="status-col"><col class="word-col"><col class="meaning-col"><col class="example-col"><col class="visibility-col"><col class="actions-col"></colgroup>
@@ -90,6 +90,10 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 </template>
 
 <style scoped>
+.loading-status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.loading-spinner{width:20px;height:20px;flex-shrink:0;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:loading-spin .8s linear infinite}
+@keyframes loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none}}
 .list-options{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}
 .list-options label{display:flex;align-items:center;gap:6px}
 .list-options select,.pagination button{min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--green)}
