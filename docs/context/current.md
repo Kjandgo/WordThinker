@@ -1,5 +1,22 @@
 # 현재 작업 체크포인트
 
+## 2026-12-16 단어 목록 로딩 표시
+- 단어 조회 중 안내 문구 옆에 회전하는 원을 추가하고 동작 줄이기 설정에서는 회전을 멈춘다. 기존 목록 유지 동작을 보존했다.
+- `npm run lint`, 임시 출력 경로 `npm run build` 통과. Chrome 연결 도구가 없어 화면 수동 검증은 미실행했다.
+
+## 2026-12-16 정렬 변경 시 스크롤
+- 회원 목록 재조회 중 기존 표를 유지해 로딩으로 페이지 높이가 급감하지 않도록 했다. 조회 중 표 조작은 막고 로딩 상태를 알린다.
+- `npm run lint`, 임시 출력 경로 `npm run build` 통과. Chrome 연결 도구가 없어 실제 화면 검증은 미실행했다.
+- 작업 전 변경된 `wordthinker-fe/index.html`, `wordthinker-fe/README.md`, 이 체크포인트를 보존했다.
+
+## 2026-12-16 보안 점검
+- 인증·배포 설정을 읽기 전용으로 검토했다. WebSecurity 전체 허용과 별도 JwtFilter, CSRF 비활성화, 개발용 CORS 출처의 운영 분리 여부를 백엔드에서 검토할 필요가 있다. 쿠키 발급·삭제 경로는 소스상 일치한다.
+- 프론트에서 node scripts/check-auth.mjs, check-auth-expiry.mjs, check-oauth-callback.mjs 통과. 운영 환경 및 실제 서버는 미검증이다.
+
+## 2026-12-16 canonical 주소
+- 공통 HTML에 `https://longthink.cloud/` canonical을 설정했다. SPA의 모든 경로에 동일한 canonical이 적용된다. 실제 배포 및 검색엔진 반영은 별도 확인이 필요하다.
+- 임시 출력 경로 프로덕션 빌드, 빌드 HTML의 canonical 및 `git diff --check` 확인을 통과했다.
+
 ## 2026-12-13 PR 준비
 - `develop` 대상 PR에 현재 프론트 작업과 사용자 백엔드 변경을 원문 그대로 포함한다. `npm run lint`, 임시 출력 경로 프로덕션 빌드, `node scripts/check-vocabulary.mjs`, `node scripts/check-word-test.mjs`, 백엔드 `compileJava`, `git diff --check` 통과. Chrome 수동 검증과 실제 서버 연동은 미실행했다.
 
