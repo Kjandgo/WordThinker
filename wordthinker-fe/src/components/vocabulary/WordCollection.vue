@@ -23,7 +23,7 @@ const filters = [{ value: 'all', text: '전체' }, { value: 'learning', text: '�
 
 <template>
   <section class="collection">
-    <header><div><i>01</i><h2>나의 단어장</h2></div><small>{{ resultCount }}개의 단어</small></header>
+    <header><div><h2>나의 단어장</h2></div><small>{{ resultCount }}개의 단어</small></header>
     <div class="toolbar">
       <label class="search"><span>⌕</span><input :value="search" type="search" placeholder="단어나 뜻을 검색해보세요" @input="$emit('update:search', $event.target.value)"></label>
       <nav><button v-for="item in filters" :key="item.value" :class="{ active: filter === item.value }" @click="$emit('update:filter', item.value)">{{ item.text }}</button></nav>

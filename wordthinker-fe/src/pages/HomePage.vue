@@ -22,7 +22,7 @@ async function shareSite() {
 }
 
 const destinations = [
-  { number: '01', name: 'vocabulary', title: '나만의 영단어장', description: '기억하고 싶은 단어와 뜻, 예문을 모으고 차근차근 익혀 보세요.', action: '영단어장 열기', available: true },
+  { name: 'vocabulary', title: '나만의 영단어장', description: '기억하고 싶은 단어와 뜻, 예문을 모으고 차근차근 익혀 보세요.', action: '영단어장 열기', available: true },
 ]
 </script>
 
@@ -49,8 +49,7 @@ const destinations = [
     <div class="paths-heading"><h2 id="paths-title">나의 배움, 나의 방식</h2><p>단어를 모으고, 확인하고, 즐겨 보세요.</p></div>
     <div class="path-grid">
       <RouterLink v-for="item in destinations" :key="item.name" class="path-card" :to="{ name: item.name }">
-        <div class="path-meta"><span>{{ item.number }}</span><small v-if="!item.available">개발 중</small><small v-else class="available">지금 시작</small></div>
-        <h3>{{ item.title }}</h3>
+        <div class="path-heading"><h3>{{ item.title }}</h3><div class="path-meta"><small v-if="!item.available">개발 중</small><small v-else class="available">지금 시작</small></div></div>
         <p>{{ item.description }}</p>
         <span class="path-action">{{ item.action }} <span aria-hidden="true">→</span></span>
       </RouterLink>
@@ -94,10 +93,11 @@ const destinations = [
 .path-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
 .path-card { display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-decoration: none; }
 .path-card:hover { border-color: var(--green); background: #f0f4ee; }
-.path-meta { display: flex; justify-content: space-between; align-items: center; color: var(--orange); font: italic 18px 'DM Serif Display', serif; }
+.path-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.path-meta { flex-shrink: 0; }
 .path-meta small { padding: 4px 9px; border-radius: 20px; color: var(--muted); background: var(--cream); font: 10px 'Noto Sans KR', sans-serif; }
 .path-meta .available { background: var(--mint); color: var(--green); }
-.path-card h3 { margin: 24px 0 10px; font-size: 18px; font-weight: 600; }
+.path-card h3 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
 .path-card p { margin: 0 0 28px; color: var(--muted); font-size: 13px; line-height: 1.8; }
 .path-action { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; color: var(--green); font-size: 12px; }
 .study-guide { margin: 80px 0 32px; padding: 36px; border-radius: 6px; background: var(--mint); }
