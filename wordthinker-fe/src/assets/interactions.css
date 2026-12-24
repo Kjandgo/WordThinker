@@ -1,0 +1,15 @@
+button, a {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+@media (hover: hover) {
+  button:enabled:hover {
+    filter: brightness(.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, a {
+    transition: none !important;
+  }
+}

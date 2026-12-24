@@ -24,7 +24,7 @@
 - WordThinker는 영단어와 한국어 뜻, 영어 예문을 관리하는 개인 단어장이다.
 - Vue 3, Vite, Vue Router, Pinia를 사용하는 JavaScript ES Modules 프로젝트다.
 - 단어 추가·수정·삭제, 검색·필터, 학습 상태 관리, 학습 모달을 제공한다.
-- 단어 데이터는 브라우저 localStorage에 저장하며, AI 뜻 조회는 n8n 웹훅을 통해 처리한다.
+- 비회원 단어는 기존 localStorage에, 회원 단어는 백엔드에 저장한다. 단어·뜻·예문은 수동 입력하며 AI 뜻 조회 기능은 제거했다.
 - Node.js 버전은 `package.json`의 `engines` 조건을 따른다. 의존성 설치와 실행은 npm을 사용한다.
 
 ## 디렉토리 구조
@@ -46,7 +46,6 @@ src/
 public/                   # 그대로 제공하는 정적 파일
 n8n/                      # AI 뜻 조회 워크플로우
 scripts/                  # 검증 스크립트
-docker-compose.yml        # 로컬 n8n 실행 설정
 vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 ```
 
@@ -63,6 +62,15 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 - 비동기 요청은 오류, 로딩 상태, 취소를 처리한다. AI 조회 시 단어 변경·모달 닫기에 따른 취소와 기존 입력에 대한 제안 적용 흐름을 유지한다.
 - API 계약이나 실행 설정을 바꾸면 관련 프론트 코드, n8n 워크플로우, README를 함께 확인한다.
 
+## CSS 및 화면 디자인
+
+- CSS를 작성하거나 변경하기 전에 현재 페이지와 관련 컴포넌트의 스타일을 확인하고, 기존 색상·글꼴·간격·테두리·버튼 형태와 일관되게 적용한다.
+- `src/assets/main.css`의 공통 색상 변수(`--ink`, `--muted`, `--green`, `--cream`, `--paper`, `--line`, `--orange`, `--mint`)와 기존 공통 스타일을 우선 활용한다. 본문은 Noto Sans KR, 영문 제목과 강조에는 기존 DM Serif Display 사용 방식을 따른다.
+- 컴포넌트에 한정되는 스타일은 해당 Vue 컴포넌트의 scoped 스타일에 두고, 여러 화면에 적용되는 스타일은 기존 공통 CSS 구조를 따른다. 전역 선택자를 변경할 때는 다른 화면에 미치는 영향을 확인한다.
+- 페이지 전환에는 페이드 아웃·페이드 인을 적용한다. 공통 레이아웃의 `src/layouts/DefaultLayout.vue`에 있는 `page-fade` 전환을 재사용하고, 이전 페이지가 사라진 뒤 새 페이지가 나타나는 기존 180ms 효과와 `prefers-reduced-motion` 대응을 유지한다.
+- `src/assets/responsive.css`와 관련 컴포넌트의 기존 반응형 기준을 확인하고 데스크톱과 모바일에서 내용이 잘리거나 조작이 어려워지지 않도록 한다. 모바일 입력 필드는 기존 16px 글자 크기를 유지한다.
+- 버튼과 입력 요소의 키보드 포커스, 비활성화 상태 및 충분한 가독성을 유지한다. 움직임을 추가할 때는 기존 `prefers-reduced-motion` 대응을 따른다.
+
 ## 절대 금지
 
 - API 키, 토큰, 비밀번호 등 비밀값을 소스, 커밋, 로그에 넣지 않는다. OpenAI API 키를 프론트 코드나 `VITE_*` 환경변수에 넣지 않는다.
@@ -73,6 +81,8 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 - 실제 외부 AI 호출이나 n8n 운영 워크플로우 변경을 자동 검증 과정에 포함하지 않는다. 별도로 요청된 경우에만 수행한다.
 
 ## PR 규칙
+
+- PR의 기본 대상(base) 브랜치는 `develop`이다. 사용자가 다른 대상을 명시한 경우에만 변경한다.
 
 - GitHub 대상 저장소는 `https://github.com/Kjandgo/WordThinker.git` (`Kjandgo/WordThinker`)이며 `origin`의 fetch/push 주소로 설정되어 있다.
 - 사용자가 PR 생성을 요청하면 이 저장소로 브랜치를 push하고 PR을 생성한다. 프론트 요청의 변경 사항과 사용자가 만든 백엔드 변경 사항을 함께 커밋·push하여 포함한다. 백엔드 파일 내용은 절대 수정하지 않으며 기존 변경을 원문 그대로 보존한다.
@@ -86,7 +96,7 @@ vite.config.js            # Vite, 경로 별칭, 개발·preview 프록시
 
 - 문서만 변경한 경우에는 내용과 경로, 명령어의 정확성을 확인한다.
 - 앱 코드나 빌드 설정 변경 시 `npm run build`로 프로덕션 빌드를 확인한다.
-- AI 서비스 또는 n8n 워크플로우 변경 시 `node scripts/check-ai-workflow.mjs`를 실행한다. 이 검증은 실제 AI 호출 없이 워크플로우 로직과 서비스 응답 처리를 확인한다.
+- 저장 및 단어 API 변경 시 `node scripts/check-vocabulary.mjs`로 저장소 분리와 API 요청을 모의 검증한다.
 - JavaScript·Vue 코드 또는 ESLint 설정 변경 시 `npm run lint`를 실행한다. 자동 수정은 `npm run lint:fix`를 사용한다. 현재 `test` 스크립트는 없다.
 - UI 변경 시 `npm run dev`로 관련 기능을 수동 확인한다. 단어 추가·수정·삭제, 검색·필터, 학습 상태, 새로고침 후 저장 유지 중 변경에 영향을 받는 흐름을 점검한다.
 - 라우트 변경 시 `/` 대문 페이지, 상단 메뉴 및 영단어장 이동 버튼, `/vocabulary`·`/self-test`·`/word-game` 직접 접속, 새로고침, 404 화면을 확인한다. 정적 배포에서는 앱 경로를 `index.html`로 연결하는 서버 설정이 필요하다.

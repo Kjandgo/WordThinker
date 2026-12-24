@@ -27,7 +27,7 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
-
+        
         //  JWT 검사 제외 경로
         if (
                 path.equals("/api/auth/refresh") ||
@@ -41,61 +41,81 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        log.info("IP source - {}",getClientIp(request));
+        long start = System.currentTimeMillis();
 
-        // 헤더에서 Authorization Token 추출
-        String authorizationHeader = request.getHeader("Authorization");
-
-        // 토큰 존재하는지 검사
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
-        // 토큰 유효성 검사
-        String accessToken = authorizationHeader.substring(7);
         try {
-            // 토큰에 있는 authentication 추출
-            Authentication authentication = jwtUtil.getAuthentication(accessToken);
+            log.info("IP - {} PORT: {} URI - {} METHOD - {} USER-AGENT: {} PROTOCOL: {}",
+                    getClientIp(request), request.getRemotePort(), request.getRequestURI(), request.getMethod(), request.getHeader("User-Agent"), request.getProtocol());
 
-            SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        } catch (ExpiredJwtException e) {
-            log.info("세션 만료");
+            // 헤더에서 Authorization Token 추출
+            String authorizationHeader = request.getHeader("Authorization");
 
-            // 프론트로 엑세스 토큰 만료 메세지 전송
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_EXPIRED\"}");
-            response.getWriter().write("{\"message\":\"access token expired.\"}");
-            return;
-        } catch (io.jsonwebtoken.security.SecurityException | MalformedJwtException e) {
-            log.info("유효하지 않은 JWT Token(값이 없음)");
+            // 토큰 존재하는지 검사
+            if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"ACCESS_TOKEN_INVALID\"}");
-            response.getWriter().write("{\"message\":\"access token invalid.\"}");
-            return;
-        } catch (UnsupportedJwtException e) {
-            log.info("지원하지 않는 JWT Token");
+            // 토큰 유효성 검사
+            String accessToken = authorizationHeader.substring(7);
+            try {
+                // 토큰에 있는 authentication 추출
+                Authentication authentication = jwtUtil.getAuthentication(accessToken);
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"UNSUPPORTED_ACCESS_TOKEN\"}");
-            response.getWriter().write("{\"message\":\"unsupported access token.\"}");
-            return;
-        } catch (IllegalArgumentException e) {
-            log.info("토큰의 클레임이 없음");
+                SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"errorCode\":\"CLAIM_NOT_EXISTS\"}");
-            response.getWriter().write("{\"message\":\"claim not exists.\"}");
-            return;
-        }
+            } catch (ExpiredJwtException e) {
+                log.info("access token session expired");
 
+                // 프론트로 엑세스 토큰 만료 메세지 전송
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("""
+                        {
+                            "errorCode": "ACCESS_TOKEN_EXPIRED",
+                            "message": "access token expired."
+                        }
+                        """);
+                return;
+            } catch (io.jsonwebtoken.security.SecurityException | MalformedJwtException e) {
+
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("""
+                        {
+                            "errorCode": "ACCESS_TOKEN_INVALID",
+                            "message": "access token invalid."
+                        }
+                        """);
+                return;
+            } catch (UnsupportedJwtException e) {
+
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("""
+                        {
+                            "errorCode": "UNSUPPORTED_ACCESS_TOKEN",
+                            "message": "unsupported access token."
+                        }
+                        """);
+                return;
+            } catch (IllegalArgumentException e) {
+
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("""
+                        {
+                            "errorCode": "CLAIM_NOT_EXISTS",
+                            "message": "claim not exists."
+                        }
+                        """);
+                return;
+            }
         filterChain.doFilter(request, response);
+        }finally{
+            log.info("STATUS: {} TIME: {}ms", response.getStatus(),System.currentTimeMillis() - start);
+        }
     }
 
     public static String getClientIp(HttpServletRequest request) throws UnknownHostException {

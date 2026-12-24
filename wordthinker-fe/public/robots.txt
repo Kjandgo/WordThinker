@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://longthink.cloud/sitemap.xml

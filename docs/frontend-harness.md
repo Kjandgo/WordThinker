@@ -20,6 +20,13 @@
 | `wordthinker-be/` | 계약 확인을 위한 참조. 수정은 사용자 요청 시 수행 |
 | `wordthinker-fe/n8n/`, Docker 설정 | 연동 참조. 수정은 사용자 요청 시 수행 |
 
+## 현재 배포 구성
+
+- 배포는 Amazon ECS를 사용한다.
+- ECR 리포지토리는 `kjandgo`이며 프론트엔드 이미지 태그는 `front-latest`, 백엔드 이미지 태그는 `back-latest`다.
+- 프론트엔드 클러스터 `wordthinker-front-cluster`에서 태스크 정의 `wordthinker-front-task`를 실행한다.
+- 백엔드 클러스터 `wordthinker-back-cluster`에서 태스크 정의 `wordthinker-back-task`와 `wordthinker-redis-task`를 실행한다.
+
 ## 검증과 완료 기준
 
 명령은 `wordthinker-fe/`에서 실행한다. Node 버전은 `package.json`의 `engines`를 따른다.
@@ -34,7 +41,7 @@ npm run dev
 
 - 문서 변경: 링크, 경로, 명령과 지침의 일관성을 확인한다.
 - 앱 코드 또는 빌드 설정 변경: `npm run build`를 실행한다.
-- AI 서비스 또는 승인된 n8n 워크플로우 변경: `node scripts/check-ai-workflow.mjs`를 실행한다. 실제 AI 요청은 포함하지 않는다.
+- 단어 저장·API 변경: `node scripts/check-vocabulary.mjs`로 저장소 분리와 API 요청을 모의 검증한다. AI 뜻 조회 기능은 제거되었다.
 - UI 변경: 변경한 사용자 흐름, 관련 오류·빈 상태·로딩 상태, 모바일 화면과 키보드 조작을 확인한다.
 - 라우트·저장·AI 기능별 추가 점검은 `wordthinker-fe/AGENTS.md`를 따른다.
 

@@ -1,0 +1,15 @@
+﻿# Local dependencies and build output
+node_modules
+dist
+dist-ssr
+coverage
+
+# Local configuration and logs
+.env
+.env.*
+*.log
+
+# Repository and editor metadata
+.git
+.vscode
+.idea

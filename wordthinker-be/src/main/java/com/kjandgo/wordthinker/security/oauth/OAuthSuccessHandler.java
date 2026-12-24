@@ -24,6 +24,7 @@ import javax.crypto.SecretKey;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Date;
+import java.util.UUID;
 
 @Slf4j
 @Component
@@ -41,26 +42,24 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
         OAuth2AuthenticationToken oAuth2AuthenticationToken = (OAuth2AuthenticationToken) authentication;
         String provider = oAuth2AuthenticationToken.getAuthorizedClientRegistrationId();
+        String sid = UUID.randomUUID().toString();  // 각 기기별 세션 id
 
         // 리프래쉬 토큰
-        String refreshToken = jwtUtil.createRefreshToken(user.getMemberId() + ":" + provider + ":" + user.getName());
+        String refreshToken = jwtUtil.createRefreshToken(user.getMemberId() + ":" + provider + ":" + user.getName() + ":" + sid);
 
+        // HttpOnly 헤더
+        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
+                .httpOnly(true)
+                .secure(true) // 개발 환경만 false
+                .sameSite("Lax")
+                .path("/api/auth")  // 쿠키가 이 경로 및 하위 경로로만 정보가 전송되도록 설정
+                .maxAge(Duration.ofMillis(refreshExpirationTime))
+                .build();
         try {
-            // HttpOnly 헤더
-            ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
-                    .httpOnly(true)
-                    .secure(false) // 개발 환경만 false
-                    .sameSite("Lax")
-                    .path("/api/auth/refresh")  // 쿠키가 이 경로 및 하위 경로로만 정보가 전송되도록 설정
-                    .maxAge(Duration.ofMillis(refreshExpirationTime))
-                    .build();
-
             redisTemplate.opsForValue().set(    // (key, value, TTL)
-                    "RT:" + user.getMemberId(),
+                    "RT:" + user.getMemberId() + ":" + sid,
                     refreshToken,
                     Duration.ofMillis(refreshExpirationTime));
-
-            log.info("redis 저장 완료");
 
             response.addHeader(
                     HttpHeaders.SET_COOKIE,
@@ -68,11 +67,12 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
             );
 
             response.sendRedirect(
-                    env.getRequiredProperty("front.domain")+"/oauth/callback"
+                    env.getRequiredProperty("front.domain") + "/oauth/callback"
             );
         } catch (Exception e) {
-            log.info("오류 - {}", e.getMessage());
-            throw new RedisException("Refresh Token 저장 실패", e);
+            response.sendRedirect(
+                    env.getRequiredProperty("front.domain") + "/oauth/callback?error=LOGIN_FAILED"
+            );
         }
 
 
